@@ -120,6 +120,7 @@
   body.flash .stage{animation:flash .5s}
   @keyframes flash{0%{background:rgba(255,255,255,.45);border-radius:30px}100%{background:transparent}}
 
+  .lsRounds{display:none}
   /* Pantalla de cuenta atrás: fondo del color de la fase y todo en negro */
   html:has(body.running){background:var(--accent)}
   html,body{transition:background-color .3s}
@@ -206,10 +207,19 @@
     body.running .topline,body.running .bars,body.running .meta,body.running .ring{display:none!important}
     body.running .stage{position:absolute;inset:0;cursor:pointer}
     body.running .center{inset:0}
-    body.running .count{font-size:min(118dvh,92vw);line-height:.8;letter-spacing:-.01em}
-    body.running .count.long{font-size:min(118dvh,54vw)}
-    body.running .phase{position:absolute;top:0;left:0;font-size:18px}
-    body.running .next{position:absolute;bottom:0;right:0;margin:0;font-size:14px}
+    body.running .count{font-size:min(110dvh,90vw);line-height:.8;letter-spacing:-.01em;transform:translateY(-6%)}
+    body.running .count.long{font-size:min(110dvh,52vw)}
+    html:has(body.running),body.running{overflow:hidden}
+    body.running .phase{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 16px);font-size:18px;z-index:1}
+    body.running .next{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 16px);margin:0;font-size:14px;z-index:1}
+    /* Indicador de rondas del bloque, abajo a la izquierda */
+    body.running .lsRounds{display:flex;position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:column;gap:6px;align-items:flex-start;z-index:1}
+    .lsRounds .dots{display:flex;flex-wrap:wrap;gap:5px;max-width:46vw}
+    .lsRounds .dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);box-sizing:border-box}
+    .lsRounds .dots i.done{background:var(--ink)}
+    .lsRounds .dots i.cur{background:var(--ink);transform:scale(1.35)}
+    .lsRounds b{font-size:22px;letter-spacing:.03em;color:var(--ink);line-height:1}
+    body.running.paused .lsRounds,body.running.finished .lsRounds{display:none}
     body.running .controls{display:none;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,90%);z-index:2}
     body.running.paused .controls,body.running.finished .controls{display:grid}
     body.running.paused .controls button,body.running.finished .controls button{background:rgba(255,255,255,.75)}
@@ -286,6 +296,7 @@
         <div class="count cond" id="count">10</div>
         <div class="next" id="next"></div>
       </div>
+      <div class="lsRounds" id="lsRounds"><div class="dots" id="lsDots"></div><b class="cond" id="lsTxt"></b></div>
     </div>
 
     <div class="meta">
@@ -588,6 +599,15 @@
   function metal(t, f, dur, parts, vol=.5, glide=0){
     parts.forEach(([m, v, d=1]) => tone(t, f*m, dur*d, {vol: vol*v, attack:.002, glide}));
   }
+  // Pitido suave y redondo (seno + un poco de triángulo una octava arriba)
+  function soft(t, f, d, v){
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+    o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f*2; g2.gain.value = .15;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012);
+    g.gain.setValueAtTime(v, t + d - .06); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o2.connect(g2).connect(g); o.connect(g).connect(master);
+    o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02);
+  }
   // FM: timbre limpio tipo piano eléctrico / campanilla moderna
   function fm(t, f, dur, {ratio=2, index=1.5, vol=.5} = {}){
     const c = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
@@ -630,6 +650,11 @@
   const RING = [[1,1],[1.48,.7,.8],[2.1,.5,.6],[2.9,.35,.5],[3.6,.2,.4]];
   const GONG = [[1,1],[1.52,.6],[2.31,.4,.8],[3.1,.25,.6],[4.2,.12,.4]];
   const SOUNDS = {
+    soft:{name:'Suave', em:'🔈',
+      tick:t => soft(t, 880, .18, .6),
+      work:t => soft(t, 1320, .7, .7),
+      rest:t => soft(t, 660, .7, .7),
+      done:t => [0,.22,.44].forEach((d,i) => soft(t+d, 880*[1,1.25,1.5][i], i === 2 ? .8 : .2, .65))},
     classic:{name:'Pro', em:'✨',
       tick:t => fm(t, 1568, .16, {ratio:2, index:1.2, vol:.45}),
       work:t => { thump(t, .9); fm(t, 1047, .9, {ratio:3.5, index:2.2, vol:.5}); fm(t+.09, 1568, 1.1, {ratio:3.5, index:2.2, vol:.55}); fm(t+.09, 2093, .7, {ratio:2, index:.8, vol:.18}); },
@@ -783,6 +808,16 @@
     $('roundNum').textContent = s.round + '/' + cfg.rounds;
     $('setNum').textContent = s.set + '/' + cfg.sets;
     $('setLabel').style.visibility = cfg.sets > 1 ? 'visible' : 'hidden';
+    // Indicador horizontal: rondas que quedan en este bloque
+    {
+      const R = cfg.rounds, r = s.round, done = s.type === 'work' ? r - 1 : s.type === 'prep' ? 0 : r;
+      const left = R - done;
+      $('lsDots').innerHTML = R <= 30 ? Array.from({length:R}, (_, i) =>
+        `<i class="${i < done ? 'done' : (s.type === 'work' && i === r-1) ? 'cur' : ''}"></i>`).join('') : '';
+      const serie = cfg.sets > 1 ? ` · SERIE ${s.set}/${cfg.sets}` : '';
+      $('lsTxt').textContent = s.type === 'setrest' ? `BLOQUE ${s.set} TERMINADO` + serie.replace(` · SERIE ${s.set}/${cfg.sets}`, ` · QUEDAN ${cfg.sets - s.set}`)
+        : (left === 1 ? 'ÚLTIMA RONDA' : `QUEDAN ${left} RONDAS`) + serie;
+    }
     play(s.type === 'work' ? 'work' : s.type === 'prep' ? 'tick' : 'rest');
     const lastRound = s.type === 'work' && cfg.rounds > 1 && s.round === cfg.rounds && s.set === cfg.sets;
     const firstRound = s.type === 'work' && s.round === 1 && s.set === 1;
