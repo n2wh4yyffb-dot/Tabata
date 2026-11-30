@@ -49,27 +49,27 @@
     padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
   .preset.on{background:var(--text);color:var(--bg);border-color:var(--text)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-  .row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;gap:10px}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:14px 14px;gap:10px}
   .row + .row{border-top:1px solid var(--line)}
   .lbl{display:flex;align-items:center;gap:10px;min-width:0}
   .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
-  .lbl b{font-weight:600;font-size:15px;display:block}
-  .lbl small{color:var(--muted);font-size:12px}
+  .lbl b{font-weight:600;font-size:17px;display:block}
+  .lbl small{color:var(--muted);font-size:13px}
   .stepper{display:flex;align-items:center;gap:6px}
-  .stepper button{width:40px;height:40px;border-radius:12px;border:0;background:var(--panel2);
-    color:var(--text);font-size:22px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .stepper button{width:54px;height:54px;border-radius:15px;border:0;background:var(--panel2);
+    color:var(--text);font-size:30px;font-weight:600;cursor:pointer;touch-action:manipulation}
   .stepper button:active{transform:scale(.94);background:#2c2c34}
-  .stepper .val{min-width:70px;text-align:center;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stepper .val{min-width:72px;text-align:center;font-size:38px;font-weight:700;font-variant-numeric:tabular-nums}
   /* Tiempo: minutos y segundos por separado */
   .tstep{display:flex;align-items:center;gap:2px}
   .tcol{display:flex;flex-direction:column;align-items:center;gap:3px}
-  .tcol button{width:54px;height:26px;border-radius:9px;border:0;background:var(--panel2);color:var(--text);
+  .tcol button{width:64px;height:40px;border-radius:12px;border:0;background:var(--panel2);color:var(--text);
     display:grid;place-items:center;cursor:pointer;touch-action:manipulation;padding:0}
-  .tcol button svg{width:16px;height:16px}
+  .tcol button svg{width:24px;height:24px}
   .tcol button:active{transform:scale(.94);background:#2c2c34}
-  .tcol .num{font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;min-width:44px;text-align:center;position:relative}
+  .tcol .num{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;min-width:56px;text-align:center;position:relative}
   .tcol .num small{position:absolute;left:100%;bottom:3px;margin-left:-2px;font-family:Inter,sans-serif;font-size:10px;font-weight:600;color:var(--muted)}
-  .tsep{font-size:28px;font-weight:700;padding:0 4px;line-height:1}
+  .tsep{font-size:40px;font-weight:700;padding:0 4px;line-height:1}
   .summary{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px;color:var(--muted);font-size:14px}
   .summary strong{color:var(--text);font-size:26px;font-weight:700}
   .toggles{display:flex;gap:8px}
@@ -223,6 +223,22 @@
     body.running.paused .controls .main,body.running.finished .controls .main{background:var(--ink)}
     body.running.paused .next,body.running.finished .next{display:none}
   }
+  /* El botón Empezar queda fijo abajo aunque haya que bajar por los ajustes */
+  @media (orientation: portrait), (min-height: 601px){ #setup .big-btn{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:5} }
+  /* Tablet: ajustes más anchos y botones aún más grandes */
+  @media (min-width: 700px) and (min-height: 601px){
+    .app{max-width:640px}
+    .row{padding:18px 20px}
+    .lbl b{font-size:21px} .lbl small{font-size:15px} .dot{width:13px;height:13px}
+    .stepper{gap:10px}
+    .stepper button{width:70px;height:70px;border-radius:18px;font-size:38px}
+    .stepper .val{font-size:50px;min-width:96px}
+    .tcol{gap:5px}
+    .tcol button{width:84px;height:52px;border-radius:15px}
+    .tcol button svg{width:30px;height:30px}
+    .tcol .num{font-size:54px;min-width:76px}
+    .tsep{font-size:54px}
+  }
   /* Tablet en vertical: el reloj crece con la pantalla */
   @media (orientation: portrait) and (min-width: 600px){
     :root{--ring:min(90vw,900px,64vh);--ring:min(90vw,900px,64dvh)}
@@ -246,12 +262,14 @@
     #setup .big-btn{margin-top:0}
     header{padding-bottom:8px}
     .row{padding:8px 12px}
-    .stepper button{width:36px;height:36px}
-    .stepper .val{font-size:24px}
+    .stepper button{width:46px;height:46px}
+    .stepper .val{font-size:30px}
     /* En horizontal: flechas a los lados de cada número */
     .tcol{flex-direction:row;gap:4px}
-    .tcol .up{order:3} .tcol .num{order:2;font-size:24px;min-width:34px} .tcol .dn{order:1}
-    .tcol button{width:34px;height:34px}
+    .tcol .up{order:3} .tcol .num{order:2;font-size:28px;min-width:34px} .tcol .dn{order:1}
+    .tcol button{width:38px;height:42px}
+    .tsep{font-size:28px;padding:0 2px}
+    .lbl b{font-size:15px} .lbl small{font-size:12px}
     .tcol .num small{display:none}
     .tcol .up svg{transform:rotate(90deg)} .tcol .dn svg{transform:rotate(90deg)}
   }
