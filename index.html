@@ -825,17 +825,18 @@
   nsv.setAttribute('playsinline', ''); nsv.setAttribute('muted', ''); nsv.muted = true; nsv.loop = true; nsv.src = 'nosleep.mp4';
   nsv.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';
   document.body.appendChild(nsv);
+  // El vídeo solo se usa si el bloqueo del sistema no existe o falla: en el iPhone/iPad, un vídeo
+  // en marcha hace que el sistema baje el volumen de la música y de la voz cada vez que empieza.
+  const playNoSleep = () => { try{ const p = nsv.play(); p && p.catch(() => {}); }catch(e){} };
   async function lockScreen(){
     if (!opts.wake) return;
     keepAwake = true;
-    try{ const p = nsv.play(); p && p.catch(() => {}); }catch(e){}
     if (wakeLock) return;
+    if (!('wakeLock' in navigator)){ playNoSleep(); return; }
     try{
-      if ('wakeLock' in navigator){
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => { wakeLock = null; if (keepAwake && document.visibilityState === 'visible') setTimeout(lockScreen, 500); });
-      }
-    }catch(e){ wakeLock = null; }
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; if (keepAwake && document.visibilityState === 'visible') setTimeout(lockScreen, 500); });
+    }catch(e){ wakeLock = null; playNoSleep(); }
   }
   function releaseScreen(){ keepAwake = false; try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock = null; try{ nsv.pause(); }catch(e){} }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && keepAwake) { wakeLock = null; lockScreen(); } });
