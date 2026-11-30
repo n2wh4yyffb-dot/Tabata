@@ -1,5 +1,5 @@
 // Cambia este número cada vez que actualices la app.
-const VERSION = 'tabata-v23';
+const VERSION = 'tabata-v24';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
@@ -36,6 +36,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith('.mp4')) return;   // el vídeo para no apagar la pantalla va directo (iOS pide trozos del vídeo)
 
   const isPage = req.mode === 'navigate' || /\.(html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (isPage) {
