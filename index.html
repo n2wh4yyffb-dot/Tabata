@@ -196,13 +196,10 @@
   .next{font-size:max(12px,calc(var(--ring)*.04))}
   .count.long{font-size:calc(var(--ring)*.3)}
 
-  /* Horizontal: reloj a la izquierda, datos y botones a la derecha */
-  @media (orientation: landscape) and (max-height: 600px){
-    :root{--ring:min(calc(100vh - 36px),52vw);--ring:min(calc(100dvh - 36px - var(--safe-t) - var(--safe-b)),52vw)}
-    body{padding:calc(var(--safe-t) + 10px) calc(env(safe-area-inset-right,0px) + 14px) calc(var(--safe-b) + 10px) calc(env(safe-area-inset-left,0px) + 14px)}
-    .app{max-width:none}
+  /* Temporizador en horizontal (móvil y tablet): solo los números, a pantalla completa. Toca la pantalla para pausar. */
+  @media (orientation: landscape){
     /* En horizontal solo se ven los números, a pantalla completa. Toca la pantalla para pausar. */
-    body.running .app{height:100%}
+    body.running .app{height:100%;max-width:none}
     body.running #timer{display:block;position:relative;height:100%}
     body.running .topline,body.running .bars,body.running .meta,body.running .ring{display:none!important}
     body.running .stage{position:absolute;inset:0;cursor:pointer}
@@ -210,21 +207,35 @@
     body.running .count{font-size:min(110dvh,90vw);line-height:.8;letter-spacing:-.01em;transform:translateY(-6%)}
     body.running .count.long{font-size:min(110dvh,52vw)}
     html:has(body.running),body.running{overflow:hidden}
-    body.running .phase{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 16px);font-size:18px;z-index:1}
-    body.running .next{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 16px);margin:0;font-size:14px;z-index:1}
+    body.running .phase{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 16px);font-size:clamp(18px,3.2vh,34px);z-index:1}
+    body.running .next{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 16px);margin:0;font-size:clamp(14px,2.4vh,26px);z-index:1}
     /* Indicador de rondas del bloque, abajo a la izquierda */
     body.running .lsRounds{display:flex;position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:column;gap:6px;align-items:flex-start;z-index:1}
-    .lsRounds .dots{display:flex;flex-wrap:wrap;gap:5px;max-width:46vw}
-    .lsRounds .dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);box-sizing:border-box}
+    .lsRounds .dots{display:flex;flex-wrap:wrap;gap:clamp(5px,.9vh,10px);max-width:46vw}
+    .lsRounds .dots i{width:clamp(13px,2vh,24px);height:clamp(13px,2vh,24px);border-radius:50%;border:2px solid var(--ink);box-sizing:border-box}
     .lsRounds .dots i.done{background:var(--ink)}
     .lsRounds .dots i.cur{background:var(--ink);transform:scale(1.35)}
-    .lsRounds b{font-size:22px;letter-spacing:.03em;color:var(--ink);line-height:1}
+    .lsRounds b{font-size:clamp(22px,4vh,44px);letter-spacing:.03em;color:var(--ink);line-height:1}
     body.running.paused .lsRounds,body.running.finished .lsRounds{display:none}
-    body.running .controls{display:none;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,90%);z-index:2}
+    body.running .controls{display:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);width:min(520px,90%);z-index:2}
     body.running.paused .controls,body.running.finished .controls{display:grid}
     body.running.paused .controls button,body.running.finished .controls button{background:rgba(255,255,255,.75)}
     body.running.paused .controls .main,body.running.finished .controls .main{background:var(--ink)}
     body.running.paused .next,body.running.finished .next{display:none}
+  }
+  /* Tablet en vertical: el reloj crece con la pantalla */
+  @media (orientation: portrait) and (min-width: 600px){
+    :root{--ring:min(90vw,900px,64vh);--ring:min(90vw,900px,64dvh)}
+    body.running .app{max-width:min(94vw,960px)}
+    body.running .count{font-size:calc(var(--ring)*.56)}
+    body.running .count.long{font-size:calc(var(--ring)*.4)}
+  }
+
+  /* Horizontal: reloj a la izquierda, datos y botones a la derecha */
+  @media (orientation: landscape) and (max-height: 600px){
+    :root{--ring:min(calc(100vh - 36px),52vw);--ring:min(calc(100dvh - 36px - var(--safe-t) - var(--safe-b)),52vw)}
+    body{padding:calc(var(--safe-t) + 10px) calc(env(safe-area-inset-right,0px) + 14px) calc(var(--safe-b) + 10px) calc(env(safe-area-inset-left,0px) + 14px)}
+    .app{max-width:none}
     .controls button{height:58px}
     /* Pantalla de ajustes en dos columnas */
     #setup{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
@@ -929,7 +940,7 @@
   $('pauseBtn').onclick = togglePause;
   $('stopBtn').onclick = stop;
   $('skipBtn').onclick = skip;
-  const landscape = matchMedia('(orientation: landscape) and (max-height: 600px)');
+  const landscape = matchMedia('(orientation: landscape)');
   document.querySelector('.stage').onclick = () => { if (landscape.matches && running) togglePause(); };
   $('helpBtn').onclick = () => $('help').classList.add('open');
   $('helpClose').onclick = () => $('help').classList.remove('open');
