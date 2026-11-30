@@ -729,9 +729,12 @@
     vamos:'audio/vamos-equipo.mp3', descanso:'audio/descanso.mp3', ultima:'audio/ultima.mp3',
     buen:'audio/buen-trabajo.mp3', carrera:'audio/carrera.mp3',
     hequipo:'audio/hyrox-equipo.mp3', htres:'audio/hyrox-tres.mp3', hdos:'audio/hyrox-dos.mp3', huno:'audio/hyrox-uno.mp3',
-    hvamos:'audio/hyrox-vamonos.mp3', hbuen:'audio/hyrox-buen-trabajo.mp3'};
+    hvamos:'audio/hyrox-vamonos.mp3', hbuen:'audio/hyrox-buen-trabajo.mp3',
+    hultima:'audio/hyrox-ultima.mp3', hdescanso:'audio/hyrox-descanso.mp3', hcarrera:'audio/hyrox-carrera.mp3'};
   const clipBuf = {}; let clipSrc = null, clipsLoading = null;
   const mine = () => opts.voice === 'mine';
+  const HK = {equipo:'hequipo', tres:'htres', dos:'hdos', uno:'huno', vamonos:'hvamos', buen:'hbuen', ultima:'hultima', descanso:'hdescanso', carrera:'hcarrera'};
+  const hk = k => (opts.team === 'hyrox' && HK[k]) ? HK[k] : k;
   setTimeout(() => { if (mine()) fetchClips(); }, 0);
   // Las grabaciones se descargan nada más abrir la app (si está elegida Mi voz) y se preparan al primer toque
   let clipBytes = null;
@@ -833,11 +836,12 @@
     const lastRound = s.type === 'work' && cfg.rounds > 1 && s.round === cfg.rounds && s.set === cfg.sets;
     const firstRound = s.type === 'work' && s.round === 1 && s.set === 1;
     if (mine()){
-      const k = s.type === 'prep' ? (hyrox() ? 'hequipo' : 'equipo') : s.type === 'rest' ? 'descanso' : s.type === 'setrest' ? (opts.run ? 'carrera' : 'descanso')
-        : lastRound ? 'ultima' : firstRound ? (hyrox() ? 'hvamos' : 'vamos') : null;
-      if (k) clip(k);
+      // En HYROX todas las frases llevan la versión «voz de estadio» (prefijo h)
+      const k = s.type === 'prep' ? 'equipo' : s.type === 'rest' ? 'descanso' : s.type === 'setrest' ? (opts.run ? 'carrera' : 'descanso')
+        : lastRound ? 'ultima' : firstRound ? (hyrox() ? 'vamonos' : 'vamos') : null;
+      if (k) clip(hk(k));
     }
-    if (hyrox() && firstRound) siren(mine() ? .55 : 0);   // con tu voz, la campana entra justo después de «¡vámonos!»
+    if (hyrox() && firstRound) siren(mine() ? .7 : 0);   // con tu voz, la campana entra justo después de «¡vámonos!»
     say(s.type === 'setrest' && opts.run ? RUN : s.type === 'prep' && s.dur < 7 && !hyrox() ? TEAM : lastRound ? P('last') : firstRound && opts.phrases === 'basic' ? '¡Vamos equipo!' : P(s.type), true);
     try{ navigator.vibrate && navigator.vibrate(200); }catch(e){}
     document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
@@ -855,7 +859,7 @@
       if (lastWhole !== null && whole <= 3 && whole >= 1 && s.dur > 3){
         if (opts.countdown === 'beep' || opts.countdown === 'both') play('tick');
         if (opts.countdown === 'voice' || opts.countdown === 'both'){
-          if (mine()) clip((hyrox() ? ['huno','hdos','htres'] : ['uno','dos','tres'])[whole-1]); else say(PHRASES[opts.phrases].count[whole-1], true);
+          if (mine()) clip(hk(['uno','dos','tres'][whole-1])); else say(PHRASES[opts.phrases].count[whole-1], true);
         }
       }
       if (!hyrox() && s.type === 'prep' && s.dur >= 7 && whole === 6 && lastWhole !== null) say(TEAM, true);
@@ -881,8 +885,7 @@
     document.querySelectorAll('#bars i').forEach(b => { b.className = 'done'; });
     play('done');
     // En una sola frase: en el iPhone, una segunda frase en cola justo después de cortar la voz a veces se pierde
-    const buen = hyrox() ? 'hbuen' : 'buen';
-    if (mine()) opts.run ? clip(buen,'carrera') : clip(buen);
+    if (mine()) opts.run ? clip(hk('buen'), hk('carrera')) : clip(hk('buen'));
     say(opts.run ? '¡Buen trabajo equipo! ' + RUN : '¡Buen trabajo equipo!', true);
     releaseScreen();
   }
