@@ -270,7 +270,7 @@
   <section id="setup">
     <div class="team" id="teamSeg">
       <button class="cond" data-t="funx">FunXional<small>frases del equipo</small></button>
-      <button class="cond" data-t="hyrox">HYROX<small>campana al empezar</small></button>
+      <button class="cond" data-t="hyrox">HYROX<small>silbato al empezar</small></button>
     </div>
 
     <div class="presets" id="presets"></div>
@@ -641,25 +641,28 @@
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
     o.connect(g).connect(master); o.start(t); o.stop(t + .25);
   }
-  // Campana de salida (HYROX): tres golpes de campana de boxeo, ~2 s
+  // Alarma de salida (HYROX): silbato de árbitro, un pitido seguido de 1,6 s
   function siren(delay = 0){
     if (!ctx) return;
     try{
       if (ctx.state === 'suspended') ctx.resume();
       master.gain.value = opts.vol / 100;
-      const t = ctx.currentTime + .03 + delay;
-      const ring = st => {
-        [[1,1],[2.76,.5],[5.4,.3],[8.93,.18],[1.006,.6]].forEach(([r,v]) => {
-          const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 720*r;
-          g.gain.setValueAtTime(.0001, st); g.gain.exponentialRampToValueAtTime(.4*v, st + .003);
-          g.gain.exponentialRampToValueAtTime(.0001, st + 1.4/Math.sqrt(r));
-          o.connect(g).connect(master); o.start(st); o.stop(st + 1.5);
-        });
-        const n = ctx.createBufferSource(), b = ctx.createBuffer(1, Math.floor(ctx.sampleRate*.03), ctx.sampleRate), d = b.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2 - 1) * (1 - i/d.length);
-        const ng = ctx.createGain(); ng.gain.value = .2; n.buffer = b; n.connect(ng).connect(master); n.start(st);
-      };
-      ring(t); ring(t + .35); ring(t + .7);
+      const t = ctx.currentTime + .03 + delay, d = 1.6;
+      const o = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
+      o.type = 'sine'; o.frequency.value = 2950;
+      // el "trino" del silbato: la bolita hace vibrar el tono y el volumen
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 38; lg.gain.value = 160; lfo.connect(lg).connect(o.frequency);
+      const am = ctx.createGain(); am.gain.value = .65;
+      const lfo2 = ctx.createOscillator(), l2 = ctx.createGain(); lfo2.frequency.value = 38; l2.gain.value = .35; lfo2.connect(l2).connect(am.gain);
+      // soplido de aire
+      const len = Math.floor(ctx.sampleRate*d), nb = ctx.createBuffer(1, len, ctx.sampleRate), nd = nb.getChannelData(0);
+      for (let i = 0; i < len; i++) nd[i] = Math.random()*2 - 1;
+      const n = ctx.createBufferSource(); n.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 2950; bp.Q.value = 8;
+      const ng = ctx.createGain(); ng.gain.value = .25;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.6, t + .02);
+      g.gain.setValueAtTime(.6, t + d - .08); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(am).connect(g); n.connect(bp).connect(ng).connect(g); g.connect(master);
+      [o, lfo, lfo2].forEach(x => { x.start(t); x.stop(t + d + .02); }); n.start(t);
     }catch(e){}
   }
   const BELL = [[1,1],[2.76,.45,.6],[5.4,.25,.4],[8.93,.12,.25]];
@@ -864,7 +867,7 @@
         : lastRound ? 'ultima' : firstRound ? (hyrox() ? 'vamonos' : 'vamos') : null;
       if (k) clip(hk(k));
     }
-    if (hyrox() && firstRound) siren(mine() ? .7 : 0);   // con tu voz, la alarma entra justo después de «¡vámonos!»
+    if (hyrox() && firstRound) siren(mine() ? .7 : 0);   // con tu voz, el silbato entra justo después de «¡vámonos!»
     say(s.type === 'setrest' && opts.run ? RUN : s.type === 'prep' && s.dur < 7 && !hyrox() ? TEAM : lastRound ? P('last') : firstRound && opts.phrases === 'basic' ? '¡Vamos equipo!' : P(s.type), true);
     try{ navigator.vibrate && navigator.vibrate(200); }catch(e){}
     document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
