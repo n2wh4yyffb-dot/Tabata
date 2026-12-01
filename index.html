@@ -204,18 +204,18 @@
     body.running .topline,body.running .bars,body.running .meta,body.running .ring{display:none!important}
     body.running .stage{position:absolute;inset:0;cursor:pointer}
     body.running .center{inset:0}
-    body.running .count{font-size:min(110dvh,90vw);line-height:.8;letter-spacing:-.01em;transform:translateY(-6%)}
-    body.running .count.long{font-size:min(110dvh,52vw)}
+    body.running .count{font-size:min(100dvh,74vw);line-height:.8;letter-spacing:-.01em;transform:translateY(-8%)}
+    body.running .count.long{font-size:min(100dvh,46vw)}
     html:has(body.running),body.running{overflow:hidden}
-    body.running .phase{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 16px);font-size:clamp(18px,3.2vh,34px);z-index:1}
-    body.running .next{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 16px);margin:0;font-size:clamp(14px,2.4vh,26px);z-index:1}
+    body.running .phase{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 16px);font-size:clamp(30px,8vh,64px);z-index:1}
+    body.running .next{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 16px);margin:0;font-size:clamp(20px,5.5vh,44px);z-index:1}
     /* Indicador de rondas del bloque, abajo a la izquierda */
     body.running .lsRounds{display:flex;position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:column;gap:6px;align-items:flex-start;z-index:1}
-    .lsRounds .dots{display:flex;flex-wrap:wrap;gap:clamp(5px,.9vh,10px);max-width:46vw}
-    .lsRounds .dots i{width:clamp(13px,2vh,24px);height:clamp(13px,2vh,24px);border-radius:50%;border:2px solid var(--ink);box-sizing:border-box}
+    .lsRounds .dots{display:flex;flex-wrap:wrap;gap:clamp(6px,1.4vh,12px);max-width:40vw}
+    .lsRounds .dots i{width:clamp(20px,4.6vh,36px);height:clamp(20px,4.6vh,36px);border-radius:50%;border:3px solid var(--ink);box-sizing:border-box}
     .lsRounds .dots i.done{background:var(--ink)}
     .lsRounds .dots i.cur{background:var(--ink);transform:scale(1.35)}
-    .lsRounds b{font-size:clamp(22px,4vh,44px);letter-spacing:.03em;color:var(--ink);line-height:1}
+    .lsRounds b{font-size:clamp(30px,8vh,64px);letter-spacing:.03em;color:var(--ink);line-height:1}
     body.running.paused .lsRounds,body.running.finished .lsRounds{display:none}
     body.running .controls{display:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);width:min(520px,90%);z-index:2}
     body.running.paused .controls,body.running.finished .controls{display:grid}
@@ -251,25 +251,23 @@
   @media (orientation: landscape) and (max-height: 600px){
     :root{--ring:min(calc(100vh - 36px),52vw);--ring:min(calc(100dvh - 36px - var(--safe-t) - var(--safe-b)),52vw)}
     body{padding:calc(var(--safe-t) + 10px) calc(env(safe-area-inset-right,0px) + 14px) calc(var(--safe-b) + 10px) calc(env(safe-area-inset-left,0px) + 14px)}
-    .app{max-width:none}
+    .app{max-width:760px}
+    body.running .app{max-width:none}
     .controls button{height:58px}
-    /* Pantalla de ajustes en dos columnas */
-    #setup{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
-    #setup .presets,#setup #fields{grid-column:1}
-    #setup .presets{grid-row:1}
-    #setup #fields{grid-row:2 / span 4}
-    #setup .summary,#setup #soundBtn,#setup .big-btn,#setup .hint{grid-column:2}
-    #setup .big-btn{margin-top:0}
+    /* Ajustes en una sola columna ancha, con botones grandes (Empezar fijo abajo) */
+    #setup .big-btn{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:5;padding:14px}
     header{padding-bottom:8px}
-    .row{padding:8px 12px}
-    .stepper button{width:46px;height:46px}
-    .stepper .val{font-size:30px}
+    .row{padding:10px 16px}
+    .stepper{gap:10px}
+    .stepper button{width:58px;height:58px;font-size:32px}
+    .stepper .val{font-size:42px;min-width:80px}
     /* En horizontal: flechas a los lados de cada número */
-    .tcol{flex-direction:row;gap:4px}
-    .tcol .up{order:3} .tcol .num{order:2;font-size:28px;min-width:34px} .tcol .dn{order:1}
-    .tcol button{width:38px;height:42px}
-    .tsep{font-size:28px;padding:0 2px}
-    .lbl b{font-size:15px} .lbl small{font-size:12px}
+    .tcol{flex-direction:row;gap:6px}
+    .tcol .up{order:3} .tcol .num{order:2;font-size:42px;min-width:58px} .tcol .dn{order:1}
+    .tcol button{width:54px;height:58px}
+    .tcol button svg{width:26px;height:26px}
+    .tsep{font-size:42px;padding:0 6px}
+    .lbl b{font-size:18px} .lbl small{font-size:13px}
     .tcol .num small{display:none}
     .tcol .up svg{transform:rotate(90deg)} .tcol .dn svg{transform:rotate(90deg)}
   }
@@ -617,7 +615,7 @@
       const b = ctx.createBuffer(1,1,22050), src = ctx.createBufferSource();
       src.buffer = b; src.connect(ctx.destination); src.start(0);
     }catch(e){ ctx = null; }
-    try{ if (opts.voice !== 'none' && 'speechSynthesis' in window && !speechSynthesis.speaking){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }catch(e){}
+    try{ if (opts.voice !== 'none' && opts.voice !== 'mine' && 'speechSynthesis' in window && !speechSynthesis.speaking){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }catch(e){}
   }
   // one oscillator with an envelope
   function tone(t, freq, dur, {type='sine', vol=.5, attack=.005, hold=false, vib=0, vibRate=0, glide=0} = {}){
