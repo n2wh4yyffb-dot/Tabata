@@ -414,6 +414,13 @@
     set(k,v){ try{ localStorage.setItem('tabata.'+k, JSON.stringify(v)); }catch(e){} }
   };
   let cfg  = Object.assign({}, PRESETS[0].v, store.get('cfg', {}));
+  // Tiempos que llegan en el enlace (desde el plan de JPR Coach): ?prep=10&work=20&rest=10&rounds=8&sets=7&setRest=120
+  (() => { try {
+    const q = new URLSearchParams(location.search), keys = ['prep','work','rest','rounds','sets','setRest']; let n = 0;
+    keys.forEach(k => { if (!q.has(k)) return; const f = FIELDS.find(x => x.key === k), v = parseInt(q.get(k), 10);
+      if (f && v >= f.min && v <= f.max){ cfg[k] = v; n++; } });
+    if (n){ store.set('cfg', cfg); history.replaceState(null, '', location.pathname); }
+  } catch(e){} })();
   let opts = Object.assign({sound:'classic', vol:80, countdown:'beep', phrases:'basic', voice:'auto', wake:true, run:false, team:'funx'}, store.get('opts2', {}));
   const saveOpts = () => store.set('opts2', opts);
 
