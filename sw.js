@@ -1,7 +1,7 @@
 // Cambia este número cada vez que actualices la app.
-const VERSION = 'tabata-v30';
+const VERSION = 'tabata-v32';
 const FILES = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './manifest.webmanifest', './nosleep.mp4',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './fonts/barlow-condensed-latin-500-normal.woff2', './fonts/barlow-condensed-latin-600-normal.woff2',
   './fonts/barlow-condensed-latin-700-normal.woff2', './fonts/barlow-condensed-latin-800-normal.woff2',
@@ -36,7 +36,32 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.endsWith('.mp4')) return;   // el vídeo para no apagar la pantalla va directo (iOS pide trozos del vídeo)
+  // El vídeo antiapagado: primero la copia guardada (funciona sin conexión).
+  // iOS lo pide por trozos (Range), así que se responde el trozo pedido desde la copia.
+  if (url.pathname.endsWith('.mp4')) {
+    e.respondWith((async () => {
+      const hit = await caches.match(req, {ignoreSearch: true});
+      if (hit) {
+        const range = req.headers.get('range');
+        if (!range) return hit;
+        const buf = await hit.clone().arrayBuffer();
+        const m = /bytes=(\d*)-(\d*)/.exec(range);
+        let start = m && m[1] ? parseInt(m[1], 10) : 0;
+        let end = m && m[2] ? parseInt(m[2], 10) : buf.byteLength - 1;
+        if (m && !m[1] && m[2]) { start = Math.max(0, buf.byteLength - parseInt(m[2], 10)); end = buf.byteLength - 1; }
+        end = Math.min(end, buf.byteLength - 1);
+        if (start > end) return new Response(null, {status: 416, headers: {'Content-Range': `bytes */${buf.byteLength}`}});
+        return new Response(buf.slice(start, end + 1), {status: 206, headers: {
+          'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes',
+          'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`,
+          'Content-Length': String(end - start + 1)}});
+      }
+      const res = await fetch(req);
+      if (res && res.ok && res.status === 200) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      return res;
+    })());
+    return;
+  }
 
   const isPage = req.mode === 'navigate' || /\.(html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (isPage) {
