@@ -98,11 +98,39 @@
   .edit-wheels .wheel{width:min(118px,34vw)}
   .edit-wheels .witem{font-size:clamp(34px,11vw,42px);white-space:nowrap}
   .edit-wheels .tsep{font-size:clamp(38px,12vw,48px);flex:0 0 auto}
-  .presets{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-  .presets::-webkit-scrollbar{display:none}
-  .preset{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--text);
-    padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-  .preset.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  /* Memorias: chip pequeñito arriba, como los antiguos presets, que despliega el menú con las 6 */
+  .memory-open{align-self:flex-start;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;
+    font-family:inherit;display:inline-flex;align-items:center;gap:5px;line-height:1.2}
+  .memory-open:active{transform:scale(.97)}
+  .memory-open .chev{font-size:15px;line-height:1;color:var(--muted);flex:0 0 auto}
+  .memory-open.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .memory-open.on .chev{color:rgba(11,11,13,.65)}
+  .memory-list{display:flex;flex-direction:column;gap:8px;margin:14px 0 16px}
+  .memory{width:100%;min-height:62px;border:1px solid var(--line);border-radius:16px;padding:9px 14px;cursor:pointer;
+    color:var(--text);font-family:inherit;text-align:left;min-width:0;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:linear-gradient(180deg,#2e2e36 0%,#1b1b21 48%,#101014 52%,#1e1e25 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 4px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4);
+    -webkit-touch-callout:none;touch-action:manipulation}
+  .memory .mem-main{min-width:0}
+  .memory b{display:block;font-family:"Barlow Condensed",Inter,sans-serif;font-style:italic;font-weight:800;
+    text-transform:uppercase;letter-spacing:.04em;font-size:24px;line-height:1.05;white-space:nowrap}
+  .memory small{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .memory .mem-check{font-size:24px;font-weight:800;line-height:1;flex:0 0 auto;visibility:hidden}
+  .memory.empty{opacity:.5;border-style:dashed}
+  .memory.on{color:var(--ink);border-color:transparent;
+    background:linear-gradient(180deg,#ffffff 0%,#e9eaec 36%,#f8f8f9 48%,#b7bac0 52%,#d8dade 78%,#a6aab2 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(0,0,0,.22),0 6px 16px rgba(0,0,0,.45)}
+  .memory.on small{color:rgba(11,11,13,.65)}
+  .memory.on .mem-check{visibility:visible}
+  .memory:active{transform:scale(.985)}
+  .toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 96px);transform:translate(-50%,16px);z-index:60;
+    background:var(--text);color:var(--bg);font-weight:700;font-size:15px;padding:11px 18px;border-radius:999px;
+    box-shadow:0 10px 30px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+    max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
   .row{display:flex;align-items:center;justify-content:space-between;padding:14px 14px;gap:10px}
   .row + .row{border-top:1px solid var(--line)}
@@ -243,6 +271,9 @@
   .chip small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:2px}
   .chip .em{display:block;font-size:20px;margin-bottom:3px}
   .chip.on{border-color:var(--work);background:rgba(0,230,118,.14)}
+  .voice-team{margin-bottom:8px}
+  .voice-team button{height:auto;min-height:54px;padding:8px 4px}
+  .voice-team button small{text-transform:none;letter-spacing:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .vlist{display:flex;flex-direction:column;gap:6px}
   .vitem{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--panel2);border:1.5px solid transparent;cursor:pointer}
   .vitem.on{border-color:var(--work);background:rgba(0,230,118,.14)}
@@ -320,6 +351,7 @@
     #setup .big-btn{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:5;padding:14px}
     header{padding-bottom:8px}
     .row{padding:10px 16px}
+    .memory-list{display:grid;grid-template-columns:1fr 1fr} .memory{min-height:52px}
     #fields{display:grid;grid-template-columns:1fr 1fr}
     .block{min-height:60px;padding:6px 14px;gap:14px}
     .block .bname{font-size:clamp(17px,7.4cqw,24px)} .block .bsub{display:none}
@@ -354,7 +386,7 @@
 
   <!-- SETUP -->
   <section id="setup">
-    <div class="presets" id="presets"></div>
+    <button type="button" class="memory-open" id="memoryBtn" aria-haspopup="dialog" aria-controls="memorySheet" aria-expanded="false"></button>
 
     <div id="fields"></div>
 
@@ -367,7 +399,7 @@
     </div>
 
     <button class="big-btn cond" id="startBtn">Empezar</button>
-    <p class="hint">Toca un bloque para ajustar su tiempo con la ruleta. Quita el modo silencio del iPhone para oír los avisos.</p>
+    <p class="hint">Toca «Memoria» para cargar o guardar un entrenamiento. Toca un bloque para ajustar su tiempo con la ruleta.</p>
   </section>
 
   <!-- TIMER -->
@@ -414,6 +446,13 @@
 
 <div class="modal" id="help">
   <div class="sheet">
+    <h2 class="cond">Memorias</h2>
+    <p>Arriba, el botón <b>Memoria</b> despliega un menú con <b>6 memorias</b> para guardar 6 entrenamientos distintos, con todos sus tiempos, rondas, bloques y el modo FunXional/HYROX.</p>
+    <ol>
+      <li><b>Toca</b> «Memoria» y después una de las seis para cargar ese entrenamiento.</li>
+      <li><b>Déjala pulsada</b> para guardar en ella los tiempos que tienes puestos ahora. Si ya tenía algo, se sustituye.</li>
+    </ol>
+    <p>Si lo que tienes puesto coincide con una memoria, el botón lo indica (p. ej. «Memoria 3») y en el menú esa memoria se ve plateada. La Memoria 1 viene con el Tabata clásico (20/10, 8 rondas) para que no lo pierdas; puedes sobrescribirla cuando quieras.</p>
     <h2 class="cond">Instalar en el iPhone</h2>
     <ol>
       <li>Abre esta página en <b>Safari</b>.</li>
@@ -423,6 +462,15 @@
     <p>Una vez instalada funciona <b>sin conexión</b>. Ábrela una vez con internet después de cada actualización para recibir la versión nueva. Para oír los pitidos, desactiva el modo silencio. En "Sonido y voz" puedes dejar la pantalla siempre encendida (iOS 16.4 o posterior).</p>
     <p id="offlineState" style="color:var(--rest)"></p>
     <button class="ok" id="helpClose">Entendido</button>
+  </div>
+</div>
+
+<div class="modal" id="memorySheet" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+  <div class="sheet tall">
+    <div class="sheet-head"><h2 class="cond" id="memoryTitle">Memoria</h2></div>
+    <p class="note" style="margin:0">Toca para cargar · deja pulsado para guardar</p>
+    <div class="memory-list" id="memoryList" role="group" aria-label="Memorias de entrenamiento"></div>
+    <button class="ok" id="memoryClose">Cerrar</button>
   </div>
 </div>
 
@@ -457,7 +505,12 @@
     <div class="sec"><span>Aviso de carrera al terminar el bloque</span></div>
     <div class="chips c2" id="runChips"></div>
 
-    <div class="sec"><span>Voz</span><span>toca para oír</span></div>
+    <div class="sec"><span>Voz por modo</span><span>toca para oír</span></div>
+    <div class="team voice-team" id="voiceTeamSeg">
+      <button class="cond" data-vt="funx">FunXional<small id="voiceFunxName">—</small></button>
+      <button class="cond" data-vt="hyrox">HYROX<small id="voiceHyroxName">—</small></button>
+    </div>
+    <p class="note" id="voiceModeNote" style="margin:0 2px 8px"></p>
     <div class="vlist" id="voiceList"></div>
     <p class="note" id="voiceNote">En el iPhone puedes descargar más voces en Ajustes › Accesibilidad › Contenido leído › Voces › Español.</p>
 
@@ -480,20 +533,14 @@
     {key:'sets',   name:'Bloques',     sub:'de rondas',            color:'var(--muted)',   step:1, min:1,  max:20},
     {key:'setRest',name:'Descanso', sub:'entre bloques', subBig:true, title:'Descanso entre bloques',  color:'var(--setrest)', step:1, min:0,  max:3599, time:true},
   ];
-  const PRESETS = [
-    {name:'Tabata clásico', v:{prep:10,work:20,rest:10,rounds:8,sets:1,setRest:60}},
-    {name:'Tabata x4',      v:{prep:10,work:20,rest:10,rounds:8,sets:4,setRest:60}},
-    {name:'40 / 20',        v:{prep:10,work:40,rest:20,rounds:8,sets:1,setRest:60}},
-    {name:'30 / 30',        v:{prep:10,work:30,rest:30,rounds:10,sets:1,setRest:60}},
-    {name:'EMOM 1′',        v:{prep:10,work:60,rest:0,rounds:10,sets:1,setRest:0}},
-  ];
+  const CLASSIC = {prep:10,work:20,rest:10,rounds:8,sets:1,setRest:60};   // Tabata clásico 20/10 x8
   const store = {
     get(k,d){ try{ const v = localStorage.getItem('tabata.'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
     set(k,v){ try{ localStorage.setItem('tabata.'+k, JSON.stringify(v)); }catch(e){} }
   };
   const clampField = (f, v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? Math.min(f.max, Math.max(f.min, Math.round(n))) : null; };
   function cleanCfg(raw){
-    const out = Object.assign({}, PRESETS[0].v);
+    const out = Object.assign({}, CLASSIC);
     if (raw && typeof raw === 'object') FIELDS.forEach(f => { const v = clampField(f, raw[f.key]); if (v !== null) out[f.key] = v; });
     return out;
   }
@@ -509,24 +556,114 @@
     (() => { const r = store.get('opts2', {}); return (r && typeof r === 'object') ? r : {}; })());
   { const v = Number(opts.vol); opts.vol = Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 80;
     if (!['beep','voice','both','none'].includes(opts.countdown)) opts.countdown = 'beep';
-    if (typeof opts.voice !== 'string' || !opts.voice) opts.voice = 'auto';
-    opts.wake = opts.wake !== false; opts.run = opts.run === true;
-    if (!['funx','hyrox'].includes(opts.team)) opts.team = 'funx'; }
-  const saveOpts = () => store.set('opts2', opts);
+    if (!['funx','hyrox'].includes(opts.team)) opts.team = 'funx';
+    // Voz independiente por modo. Lo guardado antes era una sola voz (opts.voice):
+    // pasa a ser el valor inicial de los dos modos, para no perder la elección.
+    const cleanVoice = x => (typeof x === 'string' && x) ? x : 'auto';
+    const savedVoices = (opts.voices && typeof opts.voices === 'object') ? opts.voices : {};
+    opts.voices = {funx: cleanVoice(savedVoices.funx ?? opts.voice),
+                   hyrox: cleanVoice(savedVoices.hyrox ?? opts.voice)};
+    opts.voice = opts.voices[opts.team];
+    opts.wake = opts.wake !== false; opts.run = opts.run === true; }
+  const voiceFor = (team = opts.team) => opts.voices[team === 'hyrox' ? 'hyrox' : 'funx'];
+  const mineFor = team => voiceFor(team) === 'mine';
+  const saveOpts = () => { opts.voice = voiceFor(); store.set('opts2', opts); };
+  // ---------- Memorias (6 entrenamientos guardados) ----------
+  // Cada memoria guarda la combinación completa: los 6 tiempos/rondas/bloques y el modo
+  // FunXional/HYROX, porque el modo forma parte del entrenamiento (frases/voz y silbato).
+  const MEM_COUNT = 6;
+  function cleanMemory(raw){
+    if (!raw || typeof raw !== 'object') return null;
+    const v = {};
+    for (const f of FIELDS){ const n = clampField(f, raw[f.key]); if (n === null) return null; v[f.key] = n; }
+    v.team = raw.team === 'hyrox' ? 'hyrox' : 'funx';
+    return v;
+  }
+  const memoryMatches = m => !!m && m.team === opts.team && FIELDS.every(f => m[f.key] === cfg[f.key]);
+  const snapshotMemory = () => Object.assign({}, cfg, {team: opts.team});
+  let memories = (() => {
+    const saved = store.get('memories', null);
+    if (!Array.isArray(saved)){
+      // Primera vez: la Memoria 1 trae el Tabata clásico para no perderlo; el resto, vacías.
+      const seed = [Object.assign({}, CLASSIC, {team:'funx'})];
+      while (seed.length < MEM_COUNT) seed.push(null);
+      store.set('memories', seed);
+      return seed;
+    }
+    const out = saved.slice(0, MEM_COUNT).map(cleanMemory);
+    while (out.length < MEM_COUNT) out.push(null);
+    return out;
+  })();
+  const saveMemories = () => store.set('memories', memories);
 
   const $ = id => document.getElementById(id);
   const fmt = s => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s/60), r = s%60; return m + ':' + String(r).padStart(2,'0'); };
   const fmtVal = (f,v) => f.time ? (v >= 60 ? fmt(v) : v + 's') : String(v);
 
   // ---------- Setup UI ----------
-  function renderPresets(){
-    $('presets').innerHTML = '';
-    PRESETS.forEach(p => {
+  let toastT = 0;
+  function toast(msg){
+    let el = $('toast');
+    if (!el){ el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role','status'); document.body.appendChild(el); }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+  const memSummary = m => m ? `${fmtVal(FIELDS[1], m.work)}/${fmtVal(FIELDS[2], m.rest)} · ${m.rounds}×${m.sets} · ${m.team === 'hyrox' ? 'HYROX' : 'FunXional'}` : 'vacía';
+  function loadMemory(i){
+    const m = memories[i];
+    if (!m){ toast('Deja pulsado para guardar aquí tus tiempos'); return; }
+    FIELDS.forEach(f => cfg[f.key] = m[f.key]);
+    opts.team = m.team; save(); saveOpts(); renderAll(); closeMemoryMenu();
+    toast('Memoria ' + (i + 1) + ' cargada');
+  }
+  function storeMemory(i){
+    memories[i] = snapshotMemory();
+    saveMemories(); renderMemories();
+    try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
+    toast('Guardado en Memoria ' + (i + 1));   // el menú queda abierto para ver la confirmación y la marca
+  }
+  let suppressMemoryClickUntil = 0;
+  function closeMemoryMenu(){
+    $('memorySheet').classList.remove('open');
+    $('memoryBtn').setAttribute('aria-expanded', 'false');
+  }
+  function renderMemories(){
+    const active = memories.findIndex(memoryMatches);
+    const btn = $('memoryBtn');
+    btn.className = 'memory-open' + (active >= 0 ? ' on' : '');
+    btn.innerHTML = `<span>${active >= 0 ? 'Memoria ' + (active + 1) : 'Memoria'}</span>` +
+      '<span class="chev" aria-hidden="true">›</span>';
+    btn.setAttribute('aria-label', active >= 0
+      ? `Memoria ${active + 1} activa, ${memSummary(memories[active])}. Tocar para abrir el menú de memorias`
+      : 'Memoria. Tocar para abrir el menú con las 6 memorias');
+    const wrap = $('memoryList'); wrap.innerHTML = '';
+    memories.forEach((m, i) => {
       const b = document.createElement('button');
-      b.className = 'preset' + (FIELDS.every(f => p.v[f.key] === cfg[f.key]) ? ' on' : '');
-      b.textContent = p.name;
-      b.onclick = () => { cfg = Object.assign({}, p.v); save(); renderAll(); };
-      $('presets').appendChild(b);
+      b.type = 'button';
+      // Si dos memorias guardan lo mismo, se marcan las dos; el botón indica la primera.
+      b.className = 'memory' + (m ? '' : ' empty') + (memoryMatches(m) ? ' on' : '');
+      b.innerHTML = `<span class="mem-main"><b>Memoria ${i + 1}</b><small>${memSummary(m)}</small></span>` +
+        '<span class="mem-check" aria-hidden="true">✓</span>';
+      b.setAttribute('aria-label', m
+        ? `Memoria ${i + 1}, ${memSummary(m)}${memoryMatches(m) ? ', activa' : ''}. Tocar para cargar, dejar pulsado para guardar los tiempos actuales`
+        : `Memoria ${i + 1} vacía. Dejar pulsado para guardar aquí los tiempos actuales`);
+      let pressT = 0;
+      const cancelPress = () => { clearTimeout(pressT); pressT = 0; };
+      b.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        cancelPress();
+        pressT = setTimeout(() => {
+          // Al guardar se re-renderiza la lista; se suprime el click de al soltar
+          // para que no cargue justo lo que se acaba de guardar ni cierre el menú.
+          suppressMemoryClickUntil = performance.now() + 700;
+          storeMemory(i);
+        }, 550);
+      });
+      ['pointerup','pointercancel','pointerleave'].forEach(ev => b.addEventListener(ev, cancelPress));
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      b.onclick = () => { if (performance.now() < suppressMemoryClickUntil) return; loadMemory(i); };
+      wrap.appendChild(b);
     });
   }
   /* ---------- Ruletas (deslizar como una ruleta) ---------- */
@@ -639,7 +776,7 @@
     : String(v).padStart(2, '0');
   function commitField(f, v){
     cfg[f.key] = Math.min(f.max, Math.max(f.min, v));
-    save(); renderPresets(); renderTotal(); refreshBlocks();
+    save(); renderMemories(); renderTotal(); refreshBlocks();
     return cfg[f.key];
   }
   function refreshBlocks(){
@@ -716,7 +853,7 @@
     liveWheels = liveWheels.filter(w => !editWheels.includes(w));
     editWheels = [];
     $('editSheet').classList.remove('open');
-    if (!silent){ refreshBlocks(); renderPresets(); renderTotal(); }
+    if (!silent){ refreshBlocks(); renderMemories(); renderTotal(); }
   }
   // ---------- Sound & voice sheet ----------
   const COUNT_OPTS  = [['beep','Pitidos'],['voice','Voz'],['both','Ambos'],['none','Nada']];
@@ -749,39 +886,51 @@
     chipGroup($('runChips'), RUN_OPTS, 'run', v => { if (v){ initAudio(); say(RUN, true); } });
     renderVoices();
   }
+  let voiceEditTeam = opts.team;   // modo cuya voz se está eligiendo en la hoja de sonido
+  const voiceName = id => id === 'none' ? 'Sin voz' : id === 'mine' ? 'Mi voz' : id === 'auto' ? 'Automática'
+    : cleanName((spanishVoices().find(x => x.voiceURI === id) || {name:'Voz del sistema'}).name);
   function renderVoices(){
+    document.querySelectorAll('#voiceTeamSeg button').forEach(b => {
+      b.classList.toggle('on', b.dataset.vt === voiceEditTeam);
+      b.onclick = () => { voiceEditTeam = b.dataset.vt; renderVoices(); };
+    });
+    $('voiceFunxName').textContent = voiceName(opts.voices.funx);
+    $('voiceHyroxName').textContent = voiceName(opts.voices.hyrox);
+    $('voiceModeNote').textContent = 'Eligiendo la voz de ' + (voiceEditTeam === 'hyrox' ? 'HYROX' : 'FunXional') +
+      '. La del otro modo no cambia.';
     const list = $('voiceList'); list.innerHTML = '';
     const voices = spanishVoices();
     const items = [['none','Sin voz','Solo pitidos'], ['mine','Mi voz','Grabaciones de Julián'], ['auto','Automática','La voz en español del sistema']]
       .concat(voices.map(v => [v.voiceURI, cleanName(v.name), regionName(v.lang)]));
     items.forEach(([id, name, sub]) => {
       const it = document.createElement('div');
-      it.className = 'vitem' + (opts.voice === id ? ' on' : '');
+      it.className = 'vitem' + (voiceFor(voiceEditTeam) === id ? ' on' : '');
       it.innerHTML = `<div class="vn">${name}<small>${sub}</small></div>` +
         (id !== 'none' ? `<span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></span>` : '');
       it.onclick = () => {
-        opts.voice = id; saveOpts();
-        list.querySelectorAll('.vitem').forEach(x => x.classList.remove('on')); it.classList.add('on');
-        renderSoundSummary(); initAudio();
+        opts.voices[voiceEditTeam] = id; saveOpts();
+        renderVoices(); renderSoundSummary(); initAudio();
         if (id === 'mine'){
           if (opts.countdown === 'beep'){ opts.countdown = 'voice'; saveOpts(); renderSheet(); }
-          loadClips().then(() => clip('equipo'));
-        } else if (id !== 'none') say('¡Vamos equipo! Tres, dos, uno', true);
+          loadClips().then(() => clip(voiceEditTeam === 'hyrox' ? 'hequipo' : 'equipo'));
+        } else if (id !== 'none') say('¡Vamos equipo! Tres, dos, uno', true, voiceEditTeam);
       };
       list.appendChild(it);
     });
     $('voiceNote').style.display = voices.length < 3 ? 'block' : 'none';
   }
   function renderSoundSummary(){
-    const v = opts.voice === 'none' ? 'sin voz' : mine() ? 'mi voz' : opts.voice === 'auto' ? 'voz automática' : 'voz ' + cleanName((spanishVoices().find(x => x.voiceURI === opts.voice) || {name:'?'}).name);
+    const vf = voiceName(opts.voices.funx).toLowerCase(), vh = voiceName(opts.voices.hyrox).toLowerCase();
+    const v = vf === vh ? vf : `FunXional ${vf} · HYROX ${vh}`;
     const ph = PHRASE_OPTS.find(p => p[0] === opts.phrases)[1].toLowerCase();
-    $('soundSummary').textContent = `${SOUNDS[opts.sound].name} · ${v}${opts.voice === 'none' ? '' : ' · frases ' + ph} · ${opts.vol}%`;
+    const anyVoice = opts.voices.funx !== 'none' || opts.voices.hyrox !== 'none';
+    $('soundSummary').textContent = `${SOUNDS[opts.sound].name} · ${v}${anyVoice ? ' · frases ' + ph : ''} · ${opts.vol}%`;
   }
   function renderToggles(){ renderSoundSummary(); }
   function renderTeam(){
     document.querySelectorAll('#teamSeg button').forEach(b => {
       b.classList.toggle('on', b.dataset.t === opts.team);
-      b.onclick = () => { opts.team = b.dataset.t; saveOpts(); renderTeam(); initAudio(); if (opts.team === 'hyrox') siren(); };
+      b.onclick = () => { opts.team = b.dataset.t; saveOpts(); renderTeam(); renderMemories(); renderSoundSummary(); initAudio(); if (opts.team === 'hyrox') siren(); };
     });
   }
   const hyrox = () => opts.team === 'hyrox';
@@ -789,7 +938,7 @@
     const segs = buildSegments();
     $('total').textContent = fmt(segs.reduce((a,s) => a + s.dur, 0));
   }
-  function renderAll(){ renderPresets(); renderFields(); renderTotal(); renderToggles(); renderTeam(); }
+  function renderAll(){ renderMemories(); renderFields(); renderTotal(); renderToggles(); renderTeam(); }
   function save(){ store.set('cfg', cfg); }
 
   // ---------- Sequence ----------
@@ -841,12 +990,12 @@
         voiceBus.connect(vlim).connect(ctx.destination); }
       if (ctx.state === 'suspended') ctx.resume();
       master.gain.value = opts.vol / 100;
-      if (mine()) loadClips();
+      if (mineFor('funx') || mineFor('hyrox')) loadClips();
       // unlock on iOS with a silent buffer
       const b = ctx.createBuffer(1,1,22050), src = ctx.createBufferSource();
       src.buffer = b; src.connect(ctx.destination); src.start(0);
     }catch(e){ ctx = null; }
-    try{ if (opts.voice !== 'none' && opts.voice !== 'mine' && 'speechSynthesis' in window && !speechSynthesis.speaking){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }catch(e){}
+    try{ if (voiceFor() !== 'none' && voiceFor() !== 'mine' && 'speechSynthesis' in window && !speechSynthesis.speaking){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }catch(e){}
   }
   // one oscillator with an envelope
   function tone(t, freq, dur, {type='sine', vol=.5, attack=.005, hold=false, vib=0, vibRate=0, glide=0} = {}){
@@ -990,10 +1139,10 @@
     hultima:'audio/hyrox-ultima.mp3', hdescanso:'audio/hyrox-descanso.mp3', hcarrera:'audio/hyrox-carrera.mp3'};
   const clipBuf = {}; let clipSrcs = [], clipToken = 0, clipsLoading = null, voiceBus = null;
   const COUNT_KEYS = ['tres','dos','uno','htres','hdos','huno'];
-  const mine = () => opts.voice === 'mine';
+  const mine = () => mineFor();   // ¿la voz del modo activo son las grabaciones?
   const HK = {equipo:'hequipo', tres:'htres', dos:'hdos', uno:'huno', vamonos:'hvamos', buen:'hbuen', ultima:'hultima', descanso:'hdescanso', carrera:'hcarrera'};
   const hk = k => (opts.team === 'hyrox' && HK[k]) ? HK[k] : k;
-  setTimeout(() => { if (mine()) fetchClips(); }, 0);
+  setTimeout(() => { if (mineFor('funx') || mineFor('hyrox')) fetchClips(); }, 0);
   // Las grabaciones se descargan nada más abrir la app (si está elegida Mi voz) y se preparan al primer toque
   let clipBytes = null;
   const fetchClips = () => clipBytes || (clipBytes = Object.fromEntries(Object.entries(CLIPS).map(([k,u]) =>
@@ -1037,17 +1186,17 @@
       });
     }catch(e){}
   }
-  function currentVoice(){
-    const vs = spanishVoices();
-    if (opts.voice !== 'auto'){ const v = vs.find(x => x.voiceURI === opts.voice); if (v) return v; }
+  function currentVoice(team){
+    const vs = spanishVoices(), id = voiceFor(team);
+    if (id !== 'auto'){ const v = vs.find(x => x.voiceURI === id); if (v) return v; }
     return vs.find(x => /^es[-_]ES/i.test(x.lang)) || vs[0] || null;
   }
   try{ speechSynthesis.onvoiceschanged = () => { if ($('soundSheet').classList.contains('open')) renderVoices(); renderSoundSummary(); }; }catch(e){}
-  function say(text, interrupt=false){
-    if (opts.voice === 'none' || mine() || opts.vol <= 0) return;
+  function say(text, interrupt=false, team = opts.team){
+    if (voiceFor(team) === 'none' || mineFor(team) || opts.vol <= 0) return;
     try{
       if (interrupt) speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text), v = currentVoice();
+      const u = new SpeechSynthesisUtterance(text), v = currentVoice(team);
       u.lang = v ? v.lang : 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.volume = Math.min(1, opts.vol/100 + .2);
       speechSynthesis.speak(u);
     }catch(e){}
@@ -1258,13 +1407,20 @@
   $('skipBtn').onclick = skip;
   const landscape = matchMedia('(orientation: landscape)');
   document.querySelector('.stage').onclick = () => { if (landscape.matches && running) togglePause(); };
+  $('memoryBtn').onclick = () => {
+    renderMemories();
+    $('memorySheet').classList.add('open');
+    $('memoryBtn').setAttribute('aria-expanded', 'true');
+  };
+  $('memoryClose').onclick = closeMemoryMenu;
+  $('memorySheet').onclick = e => { if (e.target.id === 'memorySheet') closeMemoryMenu(); };
   $('helpBtn').onclick = () => $('help').classList.add('open');
   $('helpClose').onclick = () => $('help').classList.remove('open');
-  $('soundBtn').onclick = () => { initAudio(); renderSheet(); $('soundSheet').classList.add('open'); };
+  $('soundBtn').onclick = () => { voiceEditTeam = opts.team; initAudio(); renderSheet(); $('soundSheet').classList.add('open'); };
   $('soundClose').onclick = () => $('soundSheet').classList.remove('open');
   $('editClose').onclick = () => closeEditor();
   $('editSheet').onclick = e => { if (e.target.id === 'editSheet') closeEditor(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeEditor(); closeMemoryMenu(); } });
   $('soundSheet').onclick = e => { if (e.target.id === 'soundSheet') $('soundSheet').classList.remove('open'); };
   $('vol').oninput = e => { opts.vol = +e.target.value; $('volTxt').textContent = opts.vol + '%'; if (master) master.gain.value = opts.vol/100; renderSoundSummary(); };
   $('vol').onchange = () => { saveOpts(); initAudio(); play('tick'); };
