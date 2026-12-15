@@ -271,6 +271,33 @@
   .chip small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:2px}
   .chip .em{display:block;font-size:20px;margin-bottom:3px}
   .chip.on{border-color:var(--work);background:rgba(0,230,118,.14)}
+  /* Aviso de carrera: cada distancia con su color vivo, en glossy como los bloques;
+     la elegida pasa a violeta brillante y Desactivado queda en gris oscuro */
+  #runChips .chip{--c:#34343d;position:relative;color:var(--ink);border-color:rgba(255,255,255,.28);border-radius:16px;
+    background:var(--c);
+    background:linear-gradient(180deg,
+      color-mix(in srgb,var(--c) 52%,#fff) 0%,
+      color-mix(in srgb,var(--c) 88%,#fff) 34%,
+      color-mix(in srgb,var(--c) 72%,#fff) 48%,
+      color-mix(in srgb,var(--c) 96%,#000) 52%,
+      color-mix(in srgb,var(--c) 86%,#000) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,0,0,.28),0 5px 12px rgba(0,0,0,.4);
+    text-shadow:0 1px 0 rgba(255,255,255,.35)}
+  #runChips .chip small{color:rgba(11,11,13,.68)}
+  #runChips .chip:nth-child(1){--c:#34343d;color:var(--text);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  #runChips .chip:nth-child(2){--c:#00e676}
+  #runChips .chip:nth-child(3){--c:#2979ff}
+  #runChips .chip:nth-child(4){--c:#f5c542}
+  #runChips .chip:nth-child(5){--c:#ff7a1a}
+  #runChips .chip:nth-child(6){--c:#ff3d8a}
+  #runChips .chip.on{--c:#b45cff;border-color:#fff;color:var(--ink);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 6px rgba(0,0,0,.3),
+      0 0 0 2px rgba(180,92,255,.55),0 8px 20px rgba(168,85,247,.5)}
+  #runChips .chip.on::after{content:"✓";position:absolute;top:4px;right:7px;font-size:13px;font-weight:800;line-height:1}
+  #runChips .chip:nth-child(1).on{--c:#34343d;color:var(--text);border-color:#c084fc;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.45),
+      0 0 0 2px rgba(180,92,255,.55),0 8px 20px rgba(168,85,247,.45)}
+  #runChips .chip:active{transform:scale(.97)}
   .voice-team{margin-bottom:8px}
   .voice-team button{height:auto;min-height:54px;padding:8px 4px}
   .voice-team button small{text-transform:none;letter-spacing:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
