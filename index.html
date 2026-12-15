@@ -503,7 +503,7 @@
     <div class="chips c3" id="phraseChips"></div>
 
     <div class="sec"><span>Aviso de carrera al terminar el bloque</span></div>
-    <div class="chips c2" id="runChips"></div>
+    <div class="chips c3" id="runChips"></div>
 
     <div class="sec"><span>Voz por modo</span><span>toca para oír</span></div>
     <div class="team voice-team" id="voiceTeamSeg">
@@ -522,6 +522,7 @@
   </div>
 </div>
 
+<script src="audio-carrera.js"></script>
 <script>
 (() => {
   // ---------- Config ----------
@@ -564,7 +565,10 @@
     opts.voices = {funx: cleanVoice(savedVoices.funx ?? opts.voice),
                    hyrox: cleanVoice(savedVoices.hyrox ?? opts.voice)};
     opts.voice = opts.voices[opts.team];
-    opts.wake = opts.wake !== false; opts.run = opts.run === true; }
+    opts.wake = opts.wake !== false;
+    // Aviso de carrera: distancia elegida o desactivado.
+    // Lo guardado antes era sí/no: true pasa a ser 400 metros.
+    opts.run = opts.run === true ? 400 : [400,800,1200,1600,2000].includes(opts.run) ? opts.run : false; }
   const voiceFor = (team = opts.team) => opts.voices[team === 'hyrox' ? 'hyrox' : 'funx'];
   const mineFor = team => voiceFor(team) === 'mine';
   const saveOpts = () => { opts.voice = voiceFor(); store.set('opts2', opts); };
@@ -859,8 +863,11 @@
   const COUNT_OPTS  = [['beep','Pitidos'],['voice','Voz'],['both','Ambos'],['none','Nada']];
   const PHRASE_OPTS = [['basic','Básicas','“Vamos equipo · Descansa”'],['motiv','Motivadoras','“¡Dale fuerte!”'],['short','Cortas','“Ya · Para”']];
   const WAKE_OPTS   = [[true,'Siempre encendida'],[false,'Normal']];
-  const RUN_OPTS    = [[true,'Activado','“400 metros de carrera”'],[false,'Desactivado','']];
-  const RUN = 'Entonces, cuatrocientos metros de carrera, equipo';
+  const RUN_OPTS    = [[false,'Desactivado',''],[400,'400 metros','“400 metros de carrera”'],[800,'800 metros','“800 metros de carrera”'],
+    [1200,'1.200 metros','“1.200 metros de carrera”'],[1600,'1.600 metros','“1.600 metros de carrera”'],[2000,'2.000 metros','“2.000 metros de carrera”']];
+  const RUN_WORDS   = {400:'cuatrocientos', 800:'ochocientos', 1200:'mil doscientos', 1600:'mil seiscientos', 2000:'dos mil'};
+  const runText = () => `Entonces, ${RUN_WORDS[opts.run] || RUN_WORDS[400]} metros de carrera, equipo` + (opts.run === 400 ? '' : ', ¡vamos!');
+  const runClipKey = () => opts.run === 400 ? 'carrera' : 'carrera' + opts.run;
 
   function chipGroup(el, items, key, onPick){
     el.innerHTML = '';
@@ -883,7 +890,10 @@
     });
     chipGroup($('phraseChips'), PHRASE_OPTS, 'phrases', () => { initAudio(); say(pick(PHRASES[opts.phrases].work)); });
     chipGroup($('wakeChips'), WAKE_OPTS, 'wake');
-    chipGroup($('runChips'), RUN_OPTS, 'run', v => { if (v){ initAudio(); say(RUN, true); } });
+    chipGroup($('runChips'), RUN_OPTS, 'run', v => { if (!v) return; initAudio();
+      // Prueba con la voz del modo que se está editando: grabación si es Mi voz, sistema si no
+      if (mineFor(voiceEditTeam)) clip(voiceEditTeam === 'hyrox' ? 'h' + runClipKey() : runClipKey());
+      else say(runText(), true, voiceEditTeam); });
     renderVoices();
   }
   let voiceEditTeam = opts.team;   // modo cuya voz se está eligiendo en la hoja de sonido
@@ -1133,14 +1143,17 @@
   // ---------- Mi voz: grabaciones de Julián ----------
   const CLIPS = {equipo:'audio/equipo.mp3', tres:'audio/tres.mp3', dos:'audio/dos.mp3', uno:'audio/uno.mp3',
     vamos:'audio/vamos-equipo.mp3', descanso:'audio/descanso.mp3', ultima:'audio/ultima.mp3',
-    buen:'audio/buen-trabajo.mp3', carrera:'audio/carrera.mp3',
+    buen:'audio/buen-trabajo.mp3', carrera:'audio/carrera.mp3', carrera800:(window.CARRERA_AUDIO||{})[800],
+    carrera1200:(window.CARRERA_AUDIO||{})[1200], carrera1600:(window.CARRERA_AUDIO||{})[1600], carrera2000:(window.CARRERA_AUDIO||{})[2000],
     hequipo:'audio/hyrox-equipo.mp3', htres:'audio/hyrox-tres.mp3', hdos:'audio/hyrox-dos.mp3', huno:'audio/hyrox-uno.mp3',
     hvamos:'audio/hyrox-vamonos.mp3', hbuen:'audio/hyrox-buen-trabajo.mp3',
-    hultima:'audio/hyrox-ultima.mp3', hdescanso:'audio/hyrox-descanso.mp3', hcarrera:'audio/hyrox-carrera.mp3'};
+    hultima:'audio/hyrox-ultima.mp3', hdescanso:'audio/hyrox-descanso.mp3', hcarrera:'audio/hyrox-carrera.mp3',
+    hcarrera800:(window.CARRERA_AUDIO||{})[800], hcarrera1200:(window.CARRERA_AUDIO||{})[1200],
+    hcarrera1600:(window.CARRERA_AUDIO||{})[1600], hcarrera2000:(window.CARRERA_AUDIO||{})[2000]};   // 800-2.000 m: misma grabación en FunXional y HYROX
   const clipBuf = {}; let clipSrcs = [], clipToken = 0, clipsLoading = null, voiceBus = null;
   const COUNT_KEYS = ['tres','dos','uno','htres','hdos','huno'];
   const mine = () => mineFor();   // ¿la voz del modo activo son las grabaciones?
-  const HK = {equipo:'hequipo', tres:'htres', dos:'hdos', uno:'huno', vamonos:'hvamos', buen:'hbuen', ultima:'hultima', descanso:'hdescanso', carrera:'hcarrera'};
+  const HK = {equipo:'hequipo', tres:'htres', dos:'hdos', uno:'huno', vamonos:'hvamos', buen:'hbuen', ultima:'hultima', descanso:'hdescanso', carrera:'hcarrera', carrera800:'hcarrera800', carrera1200:'hcarrera1200', carrera1600:'hcarrera1600', carrera2000:'hcarrera2000'};
   const hk = k => (opts.team === 'hyrox' && HK[k]) ? HK[k] : k;
   setTimeout(() => { if (mineFor('funx') || mineFor('hyrox')) fetchClips(); }, 0);
   // Las grabaciones se descargan nada más abrir la app (si está elegida Mi voz) y se preparan al primer toque
@@ -1294,12 +1307,12 @@
     const firstRound = s.type === 'work' && s.round === 1 && s.set === 1;
     if (mine()){
       // En HYROX todas las frases llevan la versión «voz de estadio» (prefijo h)
-      const k = s.type === 'prep' ? 'equipo' : s.type === 'rest' ? 'descanso' : s.type === 'setrest' ? (opts.run ? 'carrera' : 'descanso')
+      const k = s.type === 'prep' ? 'equipo' : s.type === 'rest' ? 'descanso' : s.type === 'setrest' ? (opts.run ? runClipKey() : 'descanso')
         : lastRound ? 'ultima' : firstRound ? (hyrox() ? 'vamonos' : 'vamos') : null;
       if (k) clip(hk(k));
     }
     if (hyrox() && firstRound) siren(mine() ? .7 : 0);   // con tu voz, el silbato entra justo después de «¡vámonos!»
-    say(s.type === 'setrest' && opts.run ? RUN : s.type === 'prep' && s.dur < 7 && !hyrox() ? TEAM : lastRound ? P('last') : firstRound && opts.phrases === 'basic' ? '¡Vamos equipo!' : P(s.type), true);
+    say(s.type === 'setrest' && opts.run ? runText() : s.type === 'prep' && s.dur < 7 && !hyrox() ? TEAM : lastRound ? P('last') : firstRound && opts.phrases === 'basic' ? '¡Vamos equipo!' : P(s.type), true);
     try{ navigator.vibrate && navigator.vibrate(200); }catch(e){}
     document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
     updateBars();
@@ -1348,8 +1361,8 @@
     document.querySelectorAll('#bars i').forEach(b => { b.className = 'done'; });
     play('done');
     // En una sola frase: en el iPhone, una segunda frase en cola justo después de cortar la voz a veces se pierde
-    if (mine()) opts.run ? clip(hk('buen'), hk('carrera')) : clip(hk('buen'));
-    say(opts.run ? '¡Buen trabajo equipo! ' + RUN : '¡Buen trabajo equipo!', true);
+    if (mine()) opts.run ? clip(hk('buen'), hk(runClipKey())) : clip(hk('buen'));
+    say(opts.run ? '¡Buen trabajo equipo! ' + runText() : '¡Buen trabajo equipo!', true);
   }
   function togglePause(){
     if (!running){ resetPauseBtn(); start(); return; }

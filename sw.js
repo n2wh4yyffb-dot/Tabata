@@ -1,5 +1,5 @@
 // Cambia este número cada vez que actualices la app.
-const VERSION = 'tabata-v37';
+const VERSION = 'tabata-v39';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './nosleep.mp4',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
@@ -9,7 +9,7 @@ const FILES = [
   './audio/hyrox-equipo.mp3', './audio/hyrox-tres.mp3', './audio/hyrox-dos.mp3', './audio/hyrox-uno.mp3',
   './audio/hyrox-vamonos.mp3', './audio/hyrox-buen-trabajo.mp3',
   './audio/hyrox-ultima.mp3', './audio/hyrox-descanso.mp3', './audio/hyrox-carrera.mp3',
-  './audio/descanso.mp3', './audio/ultima.mp3', './audio/buen-trabajo.mp3', './audio/carrera.mp3',
+  './audio/descanso.mp3', './audio/ultima.mp3', './audio/buen-trabajo.mp3', './audio/carrera.mp3', './audio-carrera.js',
   './fonts/inter-latin-400-normal.woff2', './fonts/inter-latin-500-normal.woff2', './fonts/inter-latin-600-normal.woff2',
 ];
 
