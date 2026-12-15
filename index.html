@@ -21,9 +21,9 @@
 @font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
   :root{
-    --bg:#0d0d0f; --panel:#17171b; --panel2:#202026; --line:#2b2b33;
+    --bg:#050506; --panel:#17171b; --panel2:#202026; --line:#2b2b33;
     --text:#f4f4f6; --muted:#8d8d99;
-    --prep:#f5c542; --work:#00e676; --rest:#2979ff; --setrest:#1a5cff; --done:#c38bff; --ink:#0b0b0d;
+    --prep:#f5c542; --work:#00e676; --rest:#2979ff; --setrest:#a855f7; --done:#c38bff; --ink:#0b0b0d;
     --accent:var(--work);
     --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px); --wh:40px;
   }
@@ -34,19 +34,74 @@
   body{padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 16px)}
   .app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
   .cond{font-family:"Barlow Condensed",Inter,sans-serif}
-  header{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 14px}
-  header h1{margin:0;font-size:28px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  header{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px}
+  .head-btns{display:flex;gap:8px}
+  header h1{margin:0;font-style:italic;font-size:28px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
   header h1 span{color:var(--work)}
   .icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);
-    width:42px;height:42px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+    width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,#2c2c33,#101014 52%,#1c1c22);display:grid;place-items:center;cursor:pointer}
   .icon-btn svg{width:20px;height:20px}
 
   /* ---------- Setup ---------- */
-  #setup{display:flex;flex-direction:column;gap:14px;flex:1}
+  #setup{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+  /* Bloques grandes tocables (Prepárate / Trabajo / Descanso / Descanso entre bloques) */
+  #fields{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+  /* Tamaños por ancho del bloque (cqw) y con margen: el nombre encoge antes que el número */
+  .block{flex:1;min-height:70px;width:100%;border:0;border-radius:26px;padding:8px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:18px;container-type:inline-size;
+    color:var(--ink);cursor:pointer;text-align:left;font-family:inherit}
+  .block:active{transform:scale(.985)}
+  .block>span:first-child{min-width:0}
+  .block .bname{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;text-transform:uppercase;
+    letter-spacing:.01em;line-height:1;font-size:clamp(18px,6.4vw,34px);font-size:clamp(18px,7.4cqw,34px);
+    display:block;white-space:nowrap}
+  .block .bsub{font-size:13px;font-weight:600;opacity:.65;display:block;margin-top:3px;white-space:nowrap}
+  /* «entre rondas» / «entre bloques» grandes y parejos: así se distinguen los dos descansos */
+  .block .bsub.big{font-size:clamp(15px,5cqw,21px);font-weight:700;opacity:.8;margin-top:2px}
+  .block .bval{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;line-height:1;flex:0 0 auto;
+    font-size:clamp(31px,10.8vw,58px);font-size:clamp(31px,12.2cqw,58px);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .block.dim{opacity:.45}
+
+  /* Acabado glossy tipo cristal: degradado con banda de brillo a media altura */
+  .block{background:var(--c);
+    background:linear-gradient(180deg,
+      color-mix(in srgb,var(--c) 52%,#fff) 0%,
+      color-mix(in srgb,var(--c) 88%,#fff) 34%,
+      color-mix(in srgb,var(--c) 72%,#fff) 48%,
+      color-mix(in srgb,var(--c) 96%,#000) 52%,
+      color-mix(in srgb,var(--c) 86%,#000) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,0,0,.28),0 6px 16px rgba(0,0,0,.45)}
+  .block .bname,.bname{font-style:italic;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+  .block .bsub,.bsub{font-style:italic}
+  .block .bval,.bval{text-shadow:0 1px 0 rgba(255,255,255,.35)}
+  /* Rondas y Bloques: dos cuadrados con el número enorme */
+  .squares{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .square{border:0;border-radius:26px;height:clamp(104px,16.5dvh,152px);cursor:pointer;padding:6px 8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;
+    container-type:inline-size;min-width:0}
+  .square:active{transform:scale(.98)}
+  .square .sval{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;line-height:.95;
+    font-size:clamp(50px,16vw,84px);font-size:clamp(48px,38cqw,84px);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .square .sname{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;text-transform:uppercase;
+    letter-spacing:.08em;font-size:20px;opacity:.85;font-style:italic;white-space:nowrap}
+  .square.rounds{background:linear-gradient(180deg,#ffffff 0%,#e9eaec 36%,#f8f8f9 48%,#b7bac0 52%,#d8dade 78%,#a6aab2 100%);color:var(--ink);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(0,0,0,.22),0 6px 16px rgba(0,0,0,.45)}
+  .square.sets{background:linear-gradient(180deg,#ffffff 0%,#e9eaec 36%,#f8f8f9 48%,#b7bac0 52%,#d8dade 78%,#a6aab2 100%);color:var(--ink);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(0,0,0,.22),0 6px 16px rgba(0,0,0,.45)}
+  /* Editor de un parámetro: la ruleta, grande, en una hoja inferior */
+  .edit-head{display:flex;align-items:center;gap:10px}
+  .edit-head .dot{width:14px;height:14px}
+  .edit-head small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .edit-wheels{display:flex;justify-content:center;align-items:center;gap:4px;padding:8px 0 16px;--wh:54px;max-width:100%}
+  .edit-wheels .wheel{width:min(118px,34vw)}
+  .edit-wheels .witem{font-size:clamp(34px,11vw,42px);white-space:nowrap}
+  .edit-wheels .tsep{font-size:clamp(38px,12vw,48px);flex:0 0 auto}
   .presets{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
   .presets::-webkit-scrollbar{display:none}
   .preset{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--text);
-    padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+    padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
   .preset.on{background:var(--text);color:var(--bg);border-color:var(--text)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
   .row{display:flex;align-items:center;justify-content:space-between;padding:14px 14px;gap:10px}
@@ -72,8 +127,12 @@
     font-size:27px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;will-change:transform,opacity}
   .witem.sel{color:var(--text);font-weight:700}
   .tsep{font-size:36px;font-weight:700;padding:0 2px;line-height:1}
-  .summary{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px;color:var(--muted);font-size:14px}
-  .summary strong{color:var(--text);font-size:26px;font-weight:700}
+  .summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 2px;color:var(--muted);font-size:13px}
+  .summary .team{flex:1;min-width:0}
+  .summary .tot{text-align:right;flex:0 1 auto;min-width:0}
+  .summary .tot small{display:block;text-transform:uppercase;letter-spacing:.07em;font-size:11px;white-space:nowrap}
+  .summary strong{color:var(--text);font-size:clamp(20px,7vw,26px);font-weight:700;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
   .toggles{display:flex;gap:8px}
   .toggle{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:14px;
     padding:11px 8px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
@@ -81,9 +140,9 @@
   .toggle .chk{width:16px;height:16px;border-radius:5px;border:2px solid currentColor;display:grid;place-items:center}
   .toggle.on .chk{background:var(--rest);border-color:var(--rest)}
   .toggle.on .chk::after{content:"";width:6px;height:9px;border:solid #0d0d0f;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
-  .big-btn{margin-top:auto;width:100%;border:0;border-radius:20px;padding:20px;font-size:26px;font-weight:800;
-    letter-spacing:.08em;text-transform:uppercase;background:var(--work);color:var(--ink);cursor:pointer;
-    box-shadow:0 10px 30px -10px rgba(0,230,118,.6)}
+  .big-btn{margin-top:auto;width:100%;border:0;border-radius:26px;padding:18px;font-size:28px;font-style:italic;font-weight:800;
+    letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(180deg,#ffffff 0%,#e9eaec 36%,#f8f8f9 48%,#b7bac0 52%,#d8dade 78%,#a6aab2 100%);color:var(--ink);cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(0,0,0,.22),0 10px 26px rgba(0,0,0,.55)}
   .big-btn:active{transform:scale(.98)}
   .hint{color:var(--muted);font-size:12px;text-align:center;line-height:1.5;margin:0}
 
@@ -158,8 +217,8 @@
 
   /* Sound summary card */
   .team{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .team button{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
-    font-size:22px;font-weight:800;letter-spacing:.04em;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .team button{height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font-size:20px;font-weight:800;letter-spacing:.04em;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
   .team button small{font-family:Inter,sans-serif;font-size:10px;font-weight:600;letter-spacing:0;margin-top:3px;opacity:.75}
   .team button.on[data-t="funx"]{background:var(--work);color:var(--ink);border-color:transparent}
   .team button.on[data-t="hyrox"]{background:#ffd400;color:var(--ink);border-color:transparent}
@@ -234,6 +293,8 @@
   @media (min-width: 700px) and (min-height: 601px){
     .app{max-width:640px}
     .row{padding:18px 20px}
+    .block .bname{font-size:min(40px,7.6cqw)} .block .bval{font-size:min(64px,12.6cqw)}
+    .square{height:168px} .square .sval{font-size:min(92px,38cqw)}
     .lbl b{font-size:21px} .lbl small{font-size:15px} .dot{width:13px;height:13px}
     :root{--wh:46px}
     .wheel{width:92px}
@@ -259,10 +320,21 @@
     #setup .big-btn{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:5;padding:14px}
     header{padding-bottom:8px}
     .row{padding:10px 16px}
+    #fields{display:grid;grid-template-columns:1fr 1fr}
+    .block{min-height:60px;padding:6px 14px;gap:14px}
+    .block .bname{font-size:clamp(17px,7.4cqw,24px)} .block .bsub{display:none}
+    .block .bsub.big{display:block;font-size:clamp(13px,4.7cqw,18px)}
+    .block .bval{font-size:clamp(29px,11.9cqw,36px)}
+    .squares{grid-column:1/-1}
+    .square{height:82px} .square .sval{font-size:clamp(38px,12cqw,46px)} .square .sname{font-size:16px}
     :root{--wh:34px}
     .wheel{width:72px}
     .witem{font-size:24px}
     .tsep{font-size:32px}
+    .edit-wheels{--wh:40px;padding:4px 0 10px}
+    .edit-wheels .wheel{width:min(104px,30vw)}
+    .edit-wheels .witem{font-size:32px}
+    .edit-wheels .tsep{font-size:36px}
   }
 </style>
 </head>
@@ -270,39 +342,39 @@
 <div class="app">
   <header>
     <h1 class="cond">Tabata<span>.</span></h1>
+    <div class="head-btns">
+    <button class="icon-btn" id="soundBtn" aria-label="Sonido y voz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+    </button>
     <button class="icon-btn" id="helpBtn" aria-label="Ayuda">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
     </button>
+    </div>
   </header>
 
   <!-- SETUP -->
   <section id="setup">
-    <div class="team" id="teamSeg">
-      <button class="cond" data-t="funx">FunXional<small>frases del equipo</small></button>
-      <button class="cond" data-t="hyrox">HYROX<small>silbato al empezar</small></button>
-    </div>
-
     <div class="presets" id="presets"></div>
 
-    <div class="card" id="fields"></div>
+    <div id="fields"></div>
 
-    <div class="summary"><span>Duración total</span><strong class="cond" id="total">4:10</strong></div>
-
-    <div class="card sound-card" id="soundBtn">
-      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></div>
-      <div class="txt"><b>Sonido y voz</b><small id="soundSummary">—</small></div>
-      <span class="chev">›</span>
+    <div class="summary">
+      <div class="team" id="teamSeg">
+        <button class="cond" data-t="funx">FunXional<small>frases del equipo</small></button>
+        <button class="cond" data-t="hyrox">HYROX<small>silbato al empezar</small></button>
+      </div>
+      <div class="tot"><small>Duración total</small><strong class="cond" id="total">4:10</strong></div>
     </div>
 
     <button class="big-btn cond" id="startBtn">Empezar</button>
-    <p class="hint">Desliza las ruletas para ajustar cada valor. Quita el modo silencio del iPhone para oír los avisos.</p>
+    <p class="hint">Toca un bloque para ajustar su tiempo con la ruleta. Quita el modo silencio del iPhone para oír los avisos.</p>
   </section>
 
   <!-- TIMER -->
   <section id="timer">
     <div class="topline">
       <span>Restante <strong id="remain">0:00</strong></span>
-      <span id="setLabel">Serie <strong id="setNum">1/1</strong></span>
+      <span id="setLabel">Bloque <strong id="setNum">1/1</strong></span>
     </div>
     <div class="recover" id="recoverNote" role="status"></div>
     <div class="bars" id="bars"></div>
@@ -354,9 +426,21 @@
   </div>
 </div>
 
+<div class="modal" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="sheet">
+    <div class="edit-head">
+      <span class="dot" id="editDot"></span>
+      <div><h2 class="cond" id="editTitle" style="margin:0">Trabajo</h2><small id="editSub"></small></div>
+    </div>
+    <div class="edit-wheels" id="editWheels"></div>
+    <button class="ok" id="editClose">Listo</button>
+  </div>
+</div>
+
 <div class="modal" id="soundSheet">
   <div class="sheet tall">
     <div class="sheet-head"><h2 class="cond">Sonido y voz</h2></div>
+    <p class="note" id="soundSummary" style="margin:0">—</p>
 
     <div class="sec"><span>Volumen</span></div>
     <div class="vol"><input type="range" id="vol" min="0" max="100" step="5"><span id="volTxt">80%</span></div>
@@ -370,7 +454,7 @@
     <div class="sec"><span>Frases de la voz</span></div>
     <div class="chips c3" id="phraseChips"></div>
 
-    <div class="sec"><span>Aviso de carrera al terminar la serie</span></div>
+    <div class="sec"><span>Aviso de carrera al terminar el bloque</span></div>
     <div class="chips c2" id="runChips"></div>
 
     <div class="sec"><span>Voz</span><span>toca para oír</span></div>
@@ -389,12 +473,12 @@
 (() => {
   // ---------- Config ----------
   const FIELDS = [
-    {key:'prep',   name:'Preparación', sub:'antes de empezar',  color:'var(--prep)',    step:1, min:0,  max:599, time:true},
+    {key:'prep',   name:'Prepárate', sub:'antes de empezar',  color:'var(--prep)',    step:1, min:0,  max:599, time:true},
     {key:'work',   name:'Trabajo',     sub:'por ronda',          color:'var(--work)',    step:1, min:1,  max:3599, time:true},
-    {key:'rest',   name:'Descanso',    sub:'entre rondas',       color:'var(--rest)',    step:1, min:0,  max:3599, time:true},
-    {key:'rounds', name:'Rondas',      sub:'por serie',          color:'var(--text)',    step:1, min:1,  max:50},
-    {key:'sets',   name:'Series',      sub:'bloques',            color:'var(--muted)',   step:1, min:1,  max:20},
-    {key:'setRest',name:'Descanso serie', sub:'entre series',    color:'var(--setrest)', step:1, min:0,  max:3599, time:true},
+    {key:'rest',   name:'Descanso',    sub:'entre rondas', subBig:true, title:'Descanso entre rondas',  color:'var(--rest)',    step:1, min:0,  max:3599, time:true},
+    {key:'rounds', name:'Rondas',      sub:'por bloque',          color:'var(--text)',    step:1, min:1,  max:50},
+    {key:'sets',   name:'Bloques',     sub:'de rondas',            color:'var(--muted)',   step:1, min:1,  max:20},
+    {key:'setRest',name:'Descanso', sub:'entre bloques', subBig:true, title:'Descanso entre bloques',  color:'var(--setrest)', step:1, min:0,  max:3599, time:true},
   ];
   const PRESETS = [
     {name:'Tabata clásico', v:{prep:10,work:20,rest:10,rounds:8,sets:1,setRest:60}},
@@ -550,41 +634,89 @@
   });
   const range = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
 
-  function renderFields(){
-    const wrap = $('fields'); liveWheels.forEach(w => w.dispose()); wrap.innerHTML = ''; liveWheels = [];
+  const fmtBlock = (f, v) => f.time
+    ? String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0')
+    : String(v).padStart(2, '0');
+  function commitField(f, v){
+    cfg[f.key] = Math.min(f.max, Math.max(f.min, v));
+    save(); renderPresets(); renderTotal(); refreshBlocks();
+    return cfg[f.key];
+  }
+  function refreshBlocks(){
     FIELDS.forEach(f => {
-      const dim = f.key === 'setRest' && cfg.sets < 2;
-      const sub = dim ? 'sube las series a 2+' : f.sub;
-      const row = document.createElement('div'); row.className = 'row' + (dim ? ' dim' : ''); row.dataset.key = f.key;
-      row.innerHTML = `<div class="lbl"><span class="dot" style="background:${f.color}"></span><div><b>${f.name}</b><small>${sub}</small></div></div>`;
-      const box = document.createElement('div'); box.className = 'wheels';
-      const commit = v => {
-        cfg[f.key] = Math.min(f.max, Math.max(f.min, v));
-        save(); renderPresets(); renderTotal();
-        if (f.key === 'sets'){
-          const sr = wrap.querySelector('[data-key="setRest"]');
-          if (sr){ const d = cfg.sets < 2; sr.classList.toggle('dim', d); sr.querySelector('small').textContent = d ? 'sube las series a 2+' : 'entre series'; }
-        }
-        return cfg[f.key];
-      };
-      if (f.time){
-        const v = cfg[f.key];
-        const wMin = makeWheel({values: range(0, Math.floor(f.max / 60)), value: Math.floor(v / 60),
-          label: f.name + ', minutos', unit: ' minutos',
-          onCommit: m => { const nv = commit(m * 60 + (cfg[f.key] % 60)); wMin.sync(Math.floor(nv / 60)); wSec.sync(nv % 60); }});
-        const sep = document.createElement('span'); sep.className = 'tsep cond'; sep.textContent = ':';
-        const wSec = makeWheel({values: range(0, 59), value: v % 60,
-          label: f.name + ', segundos', format: n => String(n).padStart(2, '0'), unit: ' segundos',
-          onCommit: sec => { const nv = commit(Math.floor(cfg[f.key] / 60) * 60 + sec); wMin.sync(Math.floor(nv / 60)); wSec.sync(nv % 60); }});
-        box.append(wMin.el, sep, wSec.el);
-      } else {
-        const w = makeWheel({values: range(f.min, f.max), value: cfg[f.key], label: f.name,
-          onCommit: n => w.sync(commit(n))});
-        box.appendChild(w.el);
+      const el = $('fields').querySelector(`[data-key="${f.key}"]`);
+      if (!el) return;
+      const val = el.querySelector('.bval, .sval');
+      if (val) val.textContent = fmtBlock(f, cfg[f.key]);
+      if (f.key === 'setRest'){
+        const dim = cfg.sets < 2;
+        el.classList.toggle('dim', dim);
+        el.querySelector('.bsub').textContent = dim ? 'sube los bloques a 2+' : f.sub;
       }
-      row.appendChild(box);
-      wrap.appendChild(row);
     });
+  }
+  function renderFields(){
+    const wrap = $('fields'); wrap.innerHTML = '';
+    const byKey = k => FIELDS.find(f => f.key === k);
+    ['prep', 'work', 'rest', 'setRest'].forEach(k => {
+      const f = byKey(k);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'block'; b.dataset.key = f.key;
+      b.style.setProperty('--c', f.color);
+      b.setAttribute('aria-label', (f.title || f.name) + ', tocar para ajustar');
+      b.innerHTML = `<span><span class="bname">${f.name}</span><span class="bsub${f.subBig ? ' big' : '' }">${f.sub}</span></span>` +
+        `<span class="bval">${fmtBlock(f, cfg[f.key])}</span>`;
+      b.onclick = () => openEditor(f);
+      wrap.appendChild(b);
+    });
+    const sq = document.createElement('div'); sq.className = 'squares';
+    ['rounds', 'sets'].forEach(k => {
+      const f = byKey(k);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'square ' + k; b.dataset.key = f.key;
+      b.setAttribute('aria-label', f.name + ', tocar para ajustar');
+      b.innerHTML = `<span class="sval">${fmtBlock(f, cfg[f.key])}</span><span class="sname">${f.name}</span>`;
+      b.onclick = () => openEditor(f);
+      sq.appendChild(b);
+    });
+    wrap.appendChild(sq);
+    refreshBlocks();
+  }
+  /* Editor de un parámetro: la ruleta de siempre, en grande */
+  let editWheels = [];
+  function openEditor(f){
+    closeEditor(true);
+    $('editTitle').textContent = f.title || f.name;
+    $('editSub').textContent = (f.title ? '' : f.sub + ' · ') + 'desliza la ruleta';
+    $('editDot').style.background = f.color;
+    const box = $('editWheels'); box.innerHTML = ''; editWheels = [];
+    if (f.time){
+      const v = cfg[f.key];
+      const wMin = makeWheel({values: range(0, Math.floor(f.max / 60)), value: Math.floor(v / 60),
+        label: f.name + ', minutos', unit: ' minutos',
+        onCommit: m => { const nv = commitField(f, m * 60 + (cfg[f.key] % 60)); wMin.sync(Math.floor(nv / 60)); wSec.sync(nv % 60); }});
+      const sep = document.createElement('span'); sep.className = 'tsep cond'; sep.textContent = ':';
+      const wSec = makeWheel({values: range(0, 59), value: v % 60,
+        label: f.name + ', segundos', format: n => String(n).padStart(2, '0'), unit: ' segundos',
+        onCommit: sec => { const nv = commitField(f, Math.floor(cfg[f.key] / 60) * 60 + sec); wMin.sync(Math.floor(nv / 60)); wSec.sync(nv % 60); }});
+      box.append(wMin.el, sep, wSec.el);
+      editWheels = [wMin, wSec];
+    } else {
+      const w = makeWheel({values: range(f.min, f.max), value: cfg[f.key], label: f.name,
+        onCommit: n => w.sync(commitField(f, n))});
+      box.appendChild(w.el);
+      editWheels = [w];
+    }
+    $('editSheet').classList.add('open');
+  }
+  function closeEditor(silent){
+    if (!editWheels.length && !$('editSheet').classList.contains('open')) return;
+    editWheels.forEach(w => w.flush());            // si la ruleta aún gira, se queda con el valor del centro
+    editWheels.forEach(w => w.dispose());
+    liveWheels = liveWheels.filter(w => !editWheels.includes(w));
+    editWheels = [];
+    $('editSheet').classList.remove('open');
+    if (!silent){ refreshBlocks(); renderPresets(); renderTotal(); }
   }
   // ---------- Sound & voice sheet ----------
   const COUNT_OPTS  = [['beep','Pitidos'],['voice','Voz'],['both','Ambos'],['none','Nada']];
@@ -675,14 +807,14 @@
   }
   const LABEL = {prep:'Prepárate', work:'¡Trabaja!', rest:'Descansa', setrest:'Descanso', done:'¡Hecho!'};
   const COLOR = {prep:'var(--prep)', work:'var(--work)', rest:'var(--rest)', setrest:'var(--setrest)', done:'var(--done)'};
-  const HEX = {prep:'#f5c542', work:'#00e676', rest:'#2979ff', setrest:'#1a5cff', done:'#c38bff'};
+  const HEX = {prep:'#f5c542', work:'#00e676', rest:'#2979ff', setrest:'#a855f7', done:'#c38bff'};
   const setTheme = c => { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c; };
   const PHRASES = {
-    basic: {prep:['Prepárate'], work:['¡Vamos!'], last:['¡Última ronda!'], rest:['Descansa'], setrest:['Descanso entre series'],
+    basic: {prep:['Prepárate'], work:['¡Vamos!'], last:['¡Última ronda!'], rest:['Descansa'], setrest:['Descanso entre bloques'],
             half:['Mitad'], done:['¡Terminado! Buen trabajo'], pause:['Pausa'], count:['Uno','Dos','Tres']},
     motiv: {prep:['Prepárate, que empezamos','Concéntrate, empezamos'], work:['¡Dale fuerte!','¡A tope!','¡Vamos, vamos!','¡Con todo!','¡Ahora!'],
             last:['¡Última ronda, déjalo todo!','¡La última, con todo!'], rest:['Respira','Recupera','Buen trabajo, respira'],
-            setrest:['Serie completada, recupera','Bien hecho, descansa'], half:['¡Mitad, aguanta!','¡No pares!','¡Sigue así!'],
+            setrest:['Bloque completado, recupera','Bien hecho, descansa'], half:['¡Mitad, aguanta!','¡No pares!','¡Sigue así!'],
             done:['¡Brutal! Entreno terminado','¡Lo has clavado!'], pause:['Pausa'], count:['Uno','Dos','Tres']},
     short: {prep:['Listos'], work:['Ya'], last:['Última'], rest:['Para'], setrest:['Descanso'], half:['Mitad'], done:['Fin'], pause:['Pausa'], count:['Uno','Dos','Tres']},
   };
@@ -1004,9 +1136,9 @@
       const left = R - done;
       $('lsDots').innerHTML = R <= 30 ? Array.from({length:R}, (_, i) =>
         `<i class="${i < done ? 'done' : (s.type === 'work' && i === r-1) ? 'cur' : ''}"></i>`).join('') : '';
-      const serie = cfg.sets > 1 ? ` · SERIE ${s.set}/${cfg.sets}` : '';
-      $('lsTxt').textContent = s.type === 'setrest' ? `BLOQUE ${s.set} TERMINADO` + serie.replace(` · SERIE ${s.set}/${cfg.sets}`, ` · QUEDAN ${cfg.sets - s.set}`)
-        : (left === 1 ? 'ÚLTIMA RONDA' : `QUEDAN ${left} RONDAS`) + serie;
+      const bloque = cfg.sets > 1 ? ` · BLOQUE ${s.set}/${cfg.sets}` : '';
+      $('lsTxt').textContent = s.type === 'setrest' ? `BLOQUE ${s.set} TERMINADO` + bloque.replace(` · BLOQUE ${s.set}/${cfg.sets}`, ` · QUEDAN ${cfg.sets - s.set}`)
+        : (left === 1 ? 'ÚLTIMA RONDA' : `QUEDAN ${left} RONDAS`) + bloque;
     }
     play(s.type === 'work' ? 'work' : s.type === 'prep' ? 'tick' : 'rest');
     const lastRound = s.type === 'work' && cfg.rounds > 1 && s.round === cfg.rounds && s.set === cfg.sets;
@@ -1130,6 +1262,9 @@
   $('helpClose').onclick = () => $('help').classList.remove('open');
   $('soundBtn').onclick = () => { initAudio(); renderSheet(); $('soundSheet').classList.add('open'); };
   $('soundClose').onclick = () => $('soundSheet').classList.remove('open');
+  $('editClose').onclick = () => closeEditor();
+  $('editSheet').onclick = e => { if (e.target.id === 'editSheet') closeEditor(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
   $('soundSheet').onclick = e => { if (e.target.id === 'soundSheet') $('soundSheet').classList.remove('open'); };
   $('vol').oninput = e => { opts.vol = +e.target.value; $('volTxt').textContent = opts.vol + '%'; if (master) master.gain.value = opts.vol/100; renderSoundSummary(); };
   $('vol').onchange = () => { saveOpts(); initAudio(); play('tick'); };
