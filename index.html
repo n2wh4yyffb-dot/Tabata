@@ -396,12 +396,22 @@
     .witem{font-size:32px}
     .tsep{font-size:42px}
   }
-  /* Tablet en vertical: el reloj crece con la pantalla */
+  /* Tablet en vertical: el reloj crece con la pantalla, pero dejando sitio
+     arriba para la fase y abajo para las tarjetas (en el iPad de Julián el
+     anillo pisaba PREPÁRATE y tapaba Ronda/Transcurrido) */
   @media (orientation: portrait) and (min-width: 600px){
-    :root{--ring:min(90vw,900px,64vh);--ring:min(90vw,900px,64dvh)}
+    :root{--ring:min(82vw,760px,54vh);--ring:min(82vw,760px,54dvh)}
     body.running .app{max-width:min(94vw,960px)}
-    body.running .count{font-size:calc(var(--ring)*.56)}
-    body.running .count.long{font-size:calc(var(--ring)*.4)}
+    body.running .count{font-size:calc(var(--ring)*.52)}
+    body.running .count.long{font-size:calc(var(--ring)*.38)}
+    body.running .phase{font-size:calc(var(--ring)*.085)}
+  }
+  /* En vertical el anillo nunca desborda su zona ni tapa lo de abajo */
+  @media (orientation: portrait){
+    .stage{overflow:hidden}
+    .ring{max-width:100%;max-height:100%}
+    body.running .center{z-index:2}
+    body.running .meta,body.running .controls{position:relative;z-index:2}
   }
 
   /* Horizontal: reloj a la izquierda, datos y botones a la derecha */
